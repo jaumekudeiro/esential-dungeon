@@ -1,0 +1,4438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, width=1112">
+    <title>Esential Dungeon - Ficha de Personaje</title>
+    <!-- jsPDF para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Logo Esential Dungeon */
+        .logo-dungeon {
+            position: absolute;
+            left: 11px;
+            top: 3px;
+            width: 91px;
+            height: 38px;
+            object-fit: contain;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        body {
+            background-color: #2c2c2c;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .ficha-wrapper {
+            position: relative;
+            width: 1112px;
+            height: 834px;
+        }
+
+        .ficha {
+            width: 1112px;
+            height: 834px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: #FFFFFF;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Recuadro principal gris */
+        .recuadro-principal {
+            position: absolute;
+            left: 5px;
+            top: 16px;
+            width: 1102px;
+            height: 779px;
+            border: 4px solid #535353;
+            border-radius: 10px;
+            background-color: #C0C0C0;
+            pointer-events: none;
+        }
+
+        /* Cuadro de clase (icono) */
+        .cuadro-clase {
+            position: absolute;
+            left: 215px;
+            top: 68px;
+            width: 90px;
+            height: 90px;
+            background-color: #A0A0A0;
+            border: 3px solid #535353;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+            padding: 3px;
+        }
+
+        .icono-clase {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Etiqueta CLASE */
+        .clase-label {
+            position: absolute;
+            left: 225px;
+            top: 160px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* Selector desplegable de clase */
+        .selector-clase {
+            position: absolute;
+            left: 215px;
+            top: 168px;
+            width: 205px;
+            height: 38px;
+            border: 3px solid #535353;
+            border-radius: 10px;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-align: center;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        /* Etiqueta RAZA */
+        .raza-label {
+            position: absolute;
+            left: 438px;
+            top: 160px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* Selector desplegable de raza */
+        .selector-raza {
+            position: absolute;
+            left: 428px;
+            top: 168px;
+            width: 207px;
+            height: 38px;
+            border: 3px solid #535353;
+            border-radius: 10px;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-align: center;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        /* Etiqueta NOMBRE DEL PERSONAJE */
+        .nombre-personaje-label {
+            position: absolute;
+            left: 325px;
+            top: 60px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* Cuadro de texto para nombre del personaje */
+        .nombre-personaje-container {
+            position: absolute;
+            left: 315px;
+            top: 68px;
+            width: 320px;
+            height: 90px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: text;
+            overflow: hidden;
+        }
+
+        .nombre-personaje {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 15px;
+            color: #C0C0C0;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 0 10px;
+            line-height: 1.2;
+        }
+
+        /* Etiqueta NOMBRE DEL JUGADOR */
+        .nombre-jugador-label {
+            position: absolute;
+            left: 655px;
+            top: 60px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* Cuadro de texto para nombre del jugador */
+        .nombre-jugador-container {
+            position: absolute;
+            left: 645px;
+            top: 68px;
+            width: 225px;
+            height: 45px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: text;
+            overflow: hidden;
+        }
+
+        .nombre-jugador {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 13px;
+            color: #C0C0C0;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 0 8px;
+            line-height: 1.2;
+        }
+
+        /* Selector de nivel */
+        .nivel-selector {
+            position: absolute;
+            left: 645px;
+            top: 123px;
+            display: flex;
+            gap: 0px;
+        }
+
+        .btn-nivel {
+            width: 42px;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 4px;
+            background-color: #5E5E5E;
+            color: #FFFFFF;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-nivel:hover {
+            background-color: #4a4a4a;
+            transform: scale(1.02);
+        }
+
+        .nivel-indicador {
+            width: 141px;
+            height: 40px;
+            border: 3px solid #535353;
+            background-color: #7E7E7E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .nivel-indicador span {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-align: center;
+        }
+
+        /* Descripción y trasfondo - etiqueta */
+        .descripcion-label {
+            position: absolute;
+            left: 225px;
+            top: 208px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .descripcion-container {
+            position: absolute;
+            left: 215px;
+            top: 216px;
+            width: 420px;
+            height: 373px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            cursor: text;
+            overflow: hidden;
+        }
+
+        .descripcion-texto {
+            width: 100%;
+            height: 100%;
+            display: block;
+            text-align: left;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 16px;
+            color: #535353;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            overflow: auto;
+            padding: 10px;
+            word-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        /* Acciones especiales */
+        .acciones-label {
+            position: absolute;
+            left: 225px;
+            top: 591px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .acciones-container {
+            position: absolute;
+            left: 215px;
+            top: 599px;
+            width: 420px;
+            height: 166px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            overflow: auto;
+            padding: 10px;
+        }
+
+        .acciones-texto {
+            width: 100%;
+            height: 100%;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            color: #535353;
+            line-height: 1.4;
+            overflow: auto;
+        }
+
+        /* Etiqueta IMAGEN DEL PERSONAJE */
+        .imagen-label {
+            position: absolute;
+            left: 655px;
+            top: 165px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* Widget de imagen */
+        .imagen-container {
+            position: absolute;
+            left: 645px;
+            top: 173px;
+            width: 225px;
+            height: 313px;
+            background: #f0f0f0;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .imagen-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .imagen-icono {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .imagen-icono-circulo {
+            width: 64px;
+            height: 64px;
+            border: 2px solid #999;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.03);
+        }
+
+        .imagen-texto {
+            font-size: 13px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .imagen-subtexto {
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .imagen-delete-btn {
+            position: absolute;
+            left: 645px;
+            top: 489px;
+            background: transparent;
+            color: #ff3b30;
+            border: 1px solid #ff3b30;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 10px;
+            padding: 2px 8px;
+            display: none;
+        }
+
+        /* Cuadros de estadísticas (MOVIMIENTO, ARMADURA, OBJ. MAX.) */
+        .stat-container {
+            position: absolute;
+            width: 67px;
+            height: 67px;
+            border: 3px solid #535353;
+            border-radius: 10px;
+            background-color: #7E7E7E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .stat-valor {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 50px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .stat-label {
+            position: absolute;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* MOVIMIENTO */
+        .movimiento-container {
+            left: 645px;
+            top: 522px;
+        }
+        .movimiento-label {
+            left: 645px;
+            top: 514px;
+            width: 67px;
+            text-align: center;
+        }
+
+        /* ARMADURA */
+        .armadura-container {
+            left: 724px;
+            top: 522px;
+        }
+        .armadura-label {
+            left: 734px;
+            top: 514px;
+        }
+
+        /* OBJETOS MÁXIMOS */
+        .objmax-container {
+            left: 803px;
+            top: 522px;
+        }
+        .objmax-label {
+            left: 803px;
+            top: 514px;
+            width: 67px;
+            text-align: center;
+        }
+
+        /* Cuadros de armas, artefactos y conjuros (izquierda) */
+        .equipo-container {
+            position: absolute;
+            border-style: solid;
+            border-width: 3px;
+            border-color: #535353;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 15px;
+            text-align: center;
+            color: #FFFFFF;
+            height: 20px;
+            width: 143px;
+            line-height: 20px;
+            transform-origin: left center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arma-container {
+            left: 23px;
+            top: 168px;
+            background-color: #B51902;
+            transform: rotate(90deg);
+            cursor: pointer;
+        }
+
+        .arma-container:hover {
+            background-color: #8B1500;
+        }
+
+        .artefacto-container {
+            left: 23px;
+            top: 331px;
+            background-color: #FAAD03;
+            transform: rotate(90deg);
+            cursor: pointer;
+        }
+
+        .artefacto-container:hover {
+            background-color: #D48B00;
+        }
+
+        .conjuro-container {
+            left: 23px;
+            top: 494px;
+            background-color: #2676BA;
+            transform: rotate(90deg);
+            cursor: pointer;
+        }
+
+        .conjuro-container:hover {
+            background-color: #1B5A8E;
+        }
+
+        /* Cuadros de dinero y mochila (derecha) */
+        .dinero-container {
+            position: absolute;
+            left: 1089px;
+            top: 331px;
+            background-color: #AB7942;
+            transform: rotate(-90deg);
+            cursor: pointer;
+        }
+
+        .dinero-container:hover {
+            background-color: #8B5E2A;
+        }
+
+        .mochila-container {
+            position: absolute;
+            left: 1089px;
+            top: 494px;
+            background-color: #FA9300;
+            transform: rotate(-90deg);
+            cursor: pointer;
+        }
+
+        .mochila-container:hover {
+            background-color: #E07E00;
+        }
+
+        /* Título PUNTOS DE CONJURO */
+        .puntos-conjuro-titulo {
+            position: absolute;
+            left: 73px;
+            top: 60px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Título PUNTOS DE GOLPE */
+        .puntos-golpe-titulo {
+            position: absolute;
+            left: 920px;
+            top: 60px;
+            font-size: 7px;
+            color: #535353;
+            letter-spacing: 1px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Círculos de conjuro */
+        .circulo-conjuro {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border: 3px solid #535353;
+            border-radius: 50%;
+            background-color: #7E7E7E;
+            color: #FFFFFF;
+            font-size: 30px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 38px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .circulo-conjuro:hover {
+            transform: scale(1.05);
+        }
+
+        /* Corazones de puntos de golpe */
+        .corazon-pg {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .corazon-pg:hover {
+            transform: scale(1.05);
+        }
+
+        /* ================================================ */
+        /* WIDGET DE TIRADAS DE SALVACIÓN                    */
+        /* ================================================ */
+        
+        /* Fondo del bloque */
+        .salvacion-fondo {
+            position: absolute;
+            left: 645px;
+            top: 622px;
+            width: 225px;
+            height: 143px;
+            background-color: #EBEBEB;
+            border: 3px solid #535353;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        /* Título TIRADAS DE SALVACIÓN */
+        .salvacion-titulo {
+            position: absolute;
+            left: 645px;
+            top: 602px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #535353;
+            text-align: center;
+            width: 225px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        /* Etiquetas de características */
+        .salvacion-label {
+            position: absolute;
+            font-family: Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 10px;
+            color: #535353;
+            text-align: center;
+            line-height: 24px;
+            padding: 0;
+            height: 24px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .label-fuerza { width: 50px; left: 663px; top: 626px; }
+        .label-constitucion { width: 80px; left: 718px; top: 626px; }
+        .label-sabiduria { width: 65px; left: 795px; top: 626px; }
+        .label-destreza { width: 60px; left: 658px; top: 693px; }
+        .label-inteligencia { width: 75px; left: 720px; top: 693px; }
+        .label-carisma { width: 55px; left: 800px; top: 693px; }
+
+        /* Recuadros de modificador */
+        .salvacion-mod {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border: 3px solid #535353;
+            border-radius: 10px;
+            background-color: #7E7E7E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+            z-index: 5;
+        }
+
+        .salvacion-mod span {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .mod-fuerza { left: 666px; top: 644px; }
+        .mod-constitucion { left: 736px; top: 644px; }
+        .mod-sabiduria { left: 806px; top: 644px; }
+        .mod-destreza { left: 666px; top: 711px; }
+        .mod-inteligencia { left: 736px; top: 711px; }
+        .mod-carisma { left: 806px; top: 711px; }
+
+        /* ================================================ */
+        /* BOTÓN GUARDAR (ABSOLUTO DENTRO DEL WRAPPER)      */
+        /* ================================================ */
+        .btn-guardar-container {
+            position: absolute;
+            left: 769px;
+            top: 778px;
+            z-index: 100;
+        }
+
+        .btn-guardar {
+            width: 149px;
+            height: 45px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 11px;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-guardar:hover {
+            background: #e0e0e0;
+            transform: scale(1.02);
+        }
+
+        .btn-guardar:active {
+            transform: scale(0.98);
+        }
+
+        /* ================================================ */
+        /* BOTÓN DESCARGAR FICHA (ABSOLUTO DENTRO DEL WRAPPER) */
+        /* ================================================ */
+        .btn-descargar-container {
+            position: absolute;
+            left: 928px;
+            top: 778px;
+            z-index: 100;
+        }
+
+        .btn-descargar {
+            width: 149px;
+            height: 45px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 11px;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-descargar:hover {
+            background: #e0e0e0;
+            transform: scale(1.02);
+        }
+
+        .btn-descargar:active {
+            transform: scale(0.98);
+        }
+
+        /* ================================================ */
+        /* BOTÓN VOLVER (ABSOLUTO DENTRO DEL WRAPPER)       */
+        /* ================================================ */
+        .btn-volver-container {
+            position: absolute;
+            left: 37px;
+            top: 778px;
+            z-index: 100;
+        }
+
+        .btn-volver {
+            width: 149px;
+            height: 45px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 11px;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-volver:hover {
+            background: #e0e0e0;
+            transform: scale(1.02);
+        }
+
+        .btn-volver:active {
+            transform: scale(0.98);
+        }
+
+        /* ================================================ */
+        /* MODAL DE DINERO                                   */
+        /* ================================================ */
+        .dinero-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dinero-modal {
+            background: #EBEBEB;
+            border: 4px solid #535353;
+            border-radius: 12px;
+            padding: 20px;
+            width: 480px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .dinero-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dinero-modal-header h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: #535353;
+            margin: 0;
+        }
+
+        .dinero-modal-close {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .dinero-modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .dinero-modal-body {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+
+        .moneda-columna {
+            text-align: center;
+            flex: 1;
+        }
+
+        .moneda-titulo {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            color: #535353;
+            margin-bottom: 10px;
+            white-space: nowrap;
+        }
+
+        .moneda-icono {
+            margin-bottom: 10px;
+        }
+
+        .moneda-controles {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .moneda-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .moneda-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .moneda-btn:active {
+            transform: scale(0.95);
+        }
+
+        .moneda-valor {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 24px;
+            color: #535353;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .moneda-equivalencia {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 9px;
+            color: #888;
+            margin-top: 5px;
+            white-space: nowrap;
+        }
+
+        .dinero-total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #535353;
+            text-align: center;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 13px;
+            color: #535353;
+        }
+
+        /* ================================================ */
+        /* MODAL DE MOCHILA                                  */
+        /* ================================================ */
+        .mochila-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .mochila-modal {
+            background: #EBEBEB;
+            border: 4px solid #535353;
+            border-radius: 12px;
+            padding: 20px;
+            width: 480px;
+            max-height: 600px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mochila-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .mochila-modal::-webkit-scrollbar-track {
+            background: #ddd;
+            border-radius: 4px;
+        }
+
+        .mochila-modal::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .mochila-modal::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+
+        .mochila-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .mochila-modal-header h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: #535353;
+            margin: 0;
+        }
+
+        .mochila-modal-close {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .mochila-modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .mochila-contador {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            color: #535353;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .mochila-seccion-titulo {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #535353;
+            margin: 10px 0 8px 0;
+            text-align: center;
+            border-bottom: 1px solid #aaa;
+            padding-bottom: 5px;
+        }
+
+        .mochila-add-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mochila-input {
+            flex: 1;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 0 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+        }
+
+        .mochila-input::placeholder {
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .mochila-add-btn {
+            width: 90px;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #7E7E7E;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .mochila-add-btn:hover {
+            background: #6a6a6a;
+        }
+
+        .mochila-add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .mochila-lista-container {
+            overflow-y: auto;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 10px;
+            min-height: 80px;
+            max-height: 120px;
+        }
+
+        .mochila-equipo-inicial {
+            margin-top: 5px;
+        }
+
+        .mochila-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mochila-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: #FFFFFF;
+            border: 2px solid #aaa;
+            border-radius: 6px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            cursor: pointer;
+        }
+
+        .mochila-item:hover {
+            background: #f5f5f5;
+        }
+
+        .mochila-item span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .mochila-item-delete {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff3b30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .mochila-item-delete:hover {
+            background: #ff3b30;
+            color: #FFFFFF;
+        }
+
+        .mochila-item-inicial {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            background: #f0e6d2;
+            border: 1px solid #8B5E2A;
+            border-radius: 6px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            color: #5a3a1a;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .mochila-item-inicial:hover {
+            background: #e8d8b8;
+        }
+
+        .mochila-item-inicial span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .mochila-mensaje {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            color: #ff3b30;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        .mochila-vacia {
+            text-align: center;
+            color: #aaa;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        /* ================================================ */
+        /* SECCIÓN DE COMIDA                                 */
+        /* ================================================ */
+        .comida-seccion {
+            margin: 10px 0;
+        }
+
+        .comida-controles {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: #f0f0f0;
+            border: 2px solid #535353;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .comida-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .comida-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .comida-info {
+            text-align: center;
+        }
+
+        .comida-valor {
+            font-weight: bold;
+            font-size: 28px;
+            color: #535353;
+        }
+
+        .comida-label {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .comida-add-section {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .comida-add-input {
+            flex: 1;
+            height: 32px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            padding: 0 8px;
+            font-size: 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            outline: none;
+        }
+
+        .comida-add-btn {
+            width: 60px;
+            height: 32px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #7E7E7E;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .comida-add-btn:hover {
+            background: #6a6a6a;
+        }
+
+        .comida-lista {
+            margin-top: 8px;
+            max-height: 80px;
+            overflow-y: auto;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            padding: 5px;
+        }
+
+        .comida-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-bottom: 1px solid #ccc;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        .comida-item:last-child {
+            border-bottom: none;
+        }
+
+        .comida-item-delete {
+            color: #ff3b30;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .comida-item-delete:hover {
+            color: #cc0000;
+        }
+
+        /* ================================================ */
+        /* MODAL DE DETALLE DE OBJETO (DOS COLUMNAS)         */
+        /* ================================================ */
+        .detalle-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .detalle-modal {
+            background: #EBEBEB;
+            border: 4px solid #535353;
+            border-radius: 12px;
+            padding: 20px;
+            width: 520px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .detalle-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .detalle-modal-header h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 16px;
+            color: #535353;
+            margin: 0;
+        }
+
+        .detalle-modal-close {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .detalle-modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .detalle-two-columns {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detalle-left-column {
+            flex: 1;
+        }
+
+        .detalle-right-column {
+            width: 130px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detalle-field {
+            margin-bottom: 15px;
+        }
+
+        .detalle-field label {
+            display: block;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #535353;
+            margin-bottom: 5px;
+        }
+
+        .detalle-input {
+            width: 100%;
+            height: 36px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 0 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+        }
+
+        .detalle-textarea {
+            width: 100%;
+            height: 100px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 10px 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            color: #535353;
+            outline: none;
+            resize: vertical;
+        }
+
+        .detalle-imagen-container {
+            margin-bottom: 5px;
+        }
+
+        .detalle-imagen-preview {
+            width: 130px;
+            height: 130px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .detalle-imagen-preview:hover {
+            background: #e8e8e8;
+            border-color: #777;
+        }
+
+        .detalle-imagen-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .detalle-imagen-icono {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            text-align: center;
+        }
+
+        .detalle-imagen-icono span {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .detalle-imagen-delete {
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .detalle-imagen-delete-btn {
+            background: transparent;
+            color: #ff3b30;
+            border: 1px solid #ff3b30;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            padding: 2px 8px;
+            display: none;
+        }
+
+        .detalle-stats {
+            margin-top: 5px;
+        }
+
+                .detalle-checkbox-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .detalle-checkbox-row label {
+            margin-left: 5px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .detalle-checkbox-row input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .detalle-stats {
+            margin-top: 5px;
+            display: none;
+        }
+
+        .detalle-stats.visible {
+            display: block;
+        }
+
+        .detalle-stat-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .detalle-stat-row label {
+            width: 70px;
+            font-size: 11px;
+            margin-bottom: 0;
+            margin-right: 5px;
+        }
+
+        .detalle-stat-input {
+            width: 80px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            padding: 0 8px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+            text-align: center;
+        }
+
+        .detalle-stat-select {
+            width: 120px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            padding: 0 5px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+        }
+
+        .detalle-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .detalle-btn {
+            width: 100px;
+            height: 36px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .detalle-btn-guardar {
+            background: #7E7E7E;
+            color: #FFFFFF;
+        }
+
+        .detalle-btn-guardar:hover {
+            background: #6a6a6a;
+        }
+
+        .detalle-btn-cancelar:hover {
+            background: #e0e0e0;
+        }
+
+                /* ================================================ */
+        /* MODAL DE ARMAS                                    */
+        /* ================================================ */
+        .armas-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .armas-modal {
+            background: #EBEBEB;
+            border: 4px solid #535353;
+            border-radius: 12px;
+            padding: 20px;
+            width: 480px;
+            max-height: 550px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .armas-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .armas-modal::-webkit-scrollbar-track {
+            background: #ddd;
+            border-radius: 4px;
+        }
+
+        .armas-modal::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .armas-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .armas-modal-header h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: #535353;
+            margin: 0;
+        }
+
+        .armas-modal-close {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .armas-modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .armas-contador {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            color: #535353;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .armas-seccion-titulo {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #535353;
+            margin: 10px 0 8px 0;
+            text-align: center;
+            border-bottom: 1px solid #aaa;
+            padding-bottom: 5px;
+        }
+
+        .armas-add-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .armas-input {
+            flex: 1;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 0 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+        }
+
+        .armas-input::placeholder {
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .armas-add-btn {
+            width: 90px;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #7E7E7E;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .armas-add-btn:hover {
+            background: #6a6a6a;
+        }
+
+        .armas-add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .armas-lista-container {
+            overflow-y: auto;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 10px;
+            min-height: 80px;
+            max-height: 120px;
+        }
+
+        .armas-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .arma-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: #FFFFFF;
+            border: 2px solid #aaa;
+            border-radius: 6px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            cursor: pointer;
+        }
+
+        .arma-item:hover {
+            background: #f5f5f5;
+        }
+
+        .arma-item span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .arma-item-delete {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff3b30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .arma-item-delete:hover {
+            background: #ff3b30;
+            color: #FFFFFF;
+        }
+
+        .arma-item-inicial {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            background: #f0e6d2;
+            border: 1px solid #8B5E2A;
+            border-radius: 6px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            color: #5a3a1a;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .arma-item-inicial:hover {
+            background: #e8d8b8;
+        }
+
+        .arma-item-inicial span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .armas-mensaje {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            color: #ff3b30;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+                /* ================================================ */
+        /* MODAL DE ARTEFACTOS                               */
+        /* ================================================ */
+        .artefactos-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .artefactos-modal {
+            background: #EBEBEB;
+            border: 4px solid #535353;
+            border-radius: 12px;
+            padding: 20px;
+            width: 480px;
+            max-height: 550px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .artefactos-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .artefactos-modal::-webkit-scrollbar-track {
+            background: #ddd;
+            border-radius: 4px;
+        }
+
+        .artefactos-modal::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .artefactos-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .artefactos-modal-header h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: #535353;
+            margin: 0;
+        }
+
+        .artefactos-modal-close {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .artefactos-modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .artefactos-contador {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            color: #535353;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .artefactos-seccion-titulo {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #535353;
+            margin: 10px 0 8px 0;
+            text-align: center;
+            border-bottom: 1px solid #aaa;
+            padding-bottom: 5px;
+        }
+
+        .artefactos-add-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .artefactos-input {
+            flex: 1;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 0 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+        }
+
+        .artefactos-input::placeholder {
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .artefactos-add-btn {
+            width: 90px;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #7E7E7E;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .artefactos-add-btn:hover {
+            background: #6a6a6a;
+        }
+
+        .artefactos-add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .artefactos-lista-container {
+            overflow-y: auto;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 10px;
+            min-height: 80px;
+            max-height: 120px;
+        }
+
+        .artefactos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .artefacto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: #FFFFFF;
+            border: 2px solid #aaa;
+            border-radius: 6px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            cursor: pointer;
+        }
+
+        .artefacto-item:hover {
+            background: #f5f5f5;
+        }
+
+        .artefacto-item span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .artefacto-item-delete {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff3b30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .artefacto-item-delete:hover {
+            background: #ff3b30;
+            color: #FFFFFF;
+        }
+
+
+
+        .artefactos-mensaje {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            color: #ff3b30;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+
+                /* ================================================ */
+        /* MODAL DE CONJUROS                                 */
+        /* ================================================ */
+        .conjuros-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .conjuros-modal {
+            background: #EBEBEB;
+            border: 4px solid #535353;
+            border-radius: 12px;
+            padding: 20px;
+            width: 480px;
+            max-height: 550px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conjuros-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .conjuros-modal::-webkit-scrollbar-track {
+            background: #ddd;
+            border-radius: 4px;
+        }
+
+        .conjuros-modal::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .conjuros-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .conjuros-modal-header h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: #535353;
+            margin: 0;
+        }
+
+        .conjuros-modal-close {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #535353;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .conjuros-modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .conjuros-contador {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            color: #535353;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .conjuros-seccion-titulo {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #535353;
+            margin: 10px 0 8px 0;
+            text-align: center;
+            border-bottom: 1px solid #aaa;
+            padding-bottom: 5px;
+        }
+
+        .conjuros-add-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .conjuros-input {
+            flex: 1;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 0 12px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            outline: none;
+        }
+
+        .conjuros-input::placeholder {
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .conjuros-add-btn {
+            width: 90px;
+            height: 40px;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #7E7E7E;
+            cursor: pointer;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .conjuros-add-btn:hover {
+            background: #6a6a6a;
+        }
+
+        .conjuros-add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .conjuros-lista-container {
+            overflow-y: auto;
+            border: 3px solid #535353;
+            border-radius: 8px;
+            background: #f0f0f0;
+            padding: 10px;
+            min-height: 80px;
+            max-height: 200px;
+        }
+
+        .conjuros-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .conjuro-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: #FFFFFF;
+            border: 2px solid #aaa;
+            border-radius: 6px;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #535353;
+            cursor: pointer;
+        }
+
+        .conjuro-item:hover {
+            background: #f5f5f5;
+        }
+
+        .conjuro-item span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .conjuro-item-delete {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #535353;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff3b30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .conjuro-item-delete:hover {
+            background: #ff3b30;
+            color: #FFFFFF;
+        }
+
+        .conjuros-mensaje {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            color: #ff3b30;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Modal de Dinero -->
+    <div class="dinero-modal-overlay" id="dineroModalOverlay">
+        <div class="dinero-modal">
+            <div class="dinero-modal-header">
+                <h3>💰 DINERO</h3>
+                <button class="dinero-modal-close" id="dineroModalClose">✕</button>
+            </div>
+            <div class="dinero-modal-body">
+                <div class="moneda-columna">
+                    <div class="moneda-titulo">ORO</div>
+                    <div class="moneda-icono">
+                        <svg width="48" height="48" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" fill="#FFD700" stroke="#B8860B" stroke-width="2"/>
+                            <text x="12" y="17" text-anchor="middle" fill="#B8860B" font-weight="bold" font-size="12">O</text>
+                        </svg>
+                    </div>
+                    <div class="moneda-controles">
+                        <button class="moneda-btn" data-moneda="oro" data-accion="restar">-</button>
+                        <span class="moneda-valor" id="oroValor">0</span>
+                        <button class="moneda-btn" data-moneda="oro" data-accion="sumar">+</button>
+                    </div>
+                    <div class="moneda-equivalencia">1 ORO = 10 PLATA</div>
+                </div>
+                <div class="moneda-columna">
+                    <div class="moneda-titulo">PLATA</div>
+                    <div class="moneda-icono">
+                        <svg width="48" height="48" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" fill="#C0C0C0" stroke="#808080" stroke-width="2"/>
+                            <text x="12" y="17" text-anchor="middle" fill="#808080" font-weight="bold" font-size="12">P</text>
+                        </svg>
+                    </div>
+                    <div class="moneda-controles">
+                        <button class="moneda-btn" data-moneda="plata" data-accion="restar">-</button>
+                        <span class="moneda-valor" id="plataValor">0</span>
+                        <button class="moneda-btn" data-moneda="plata" data-accion="sumar">+</button>
+                    </div>
+                    <div class="moneda-equivalencia">1 PLATA = 10 COBRE</div>
+                </div>
+                <div class="moneda-columna">
+                    <div class="moneda-titulo">COBRE</div>
+                    <div class="moneda-icono">
+                        <svg width="48" height="48" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" fill="#CD7F32" stroke="#8B4513" stroke-width="2"/>
+                            <text x="12" y="17" text-anchor="middle" fill="#8B4513" font-weight="bold" font-size="12">C</text>
+                        </svg>
+                    </div>
+                    <div class="moneda-controles">
+                        <button class="moneda-btn" data-moneda="cobre" data-accion="restar">-</button>
+                        <span class="moneda-valor" id="cobreValor">0</span>
+                        <button class="moneda-btn" data-moneda="cobre" data-accion="sumar">+</button>
+                    </div>
+                    <div class="moneda-equivalencia">10 COBRE = 1 PLATA</div>
+                </div>
+            </div>
+            <div class="dinero-total" id="dineroTotal">Total: 0 ORO, 0 PLATA, 0 COBRE</div>
+        </div>
+    </div>
+
+    <!-- Modal de Mochila -->
+    <div class="mochila-modal-overlay" id="mochilaModalOverlay">
+        <div class="mochila-modal">
+            <div class="mochila-modal-header">
+                <h3>🎒 MOCHILA</h3>
+                <button class="mochila-modal-close" id="mochilaModalClose">✕</button>
+            </div>
+            <div class="mochila-modal-body">
+                <div class="mochila-contador" id="mochilaContador">
+                    Objetos: <span id="mochilaCantidad">0</span> / <span id="mochilaMaximo">4</span>
+                </div>
+                
+                <div class="mochila-seccion-titulo">🎒 OBJETOS ADQUIRIDOS</div>
+                <div class="mochila-add-section">
+                    <input type="text" id="mochilaInput" class="mochila-input" placeholder="Nombre del objeto..." maxlength="30">
+                    <button id="mochilaAddBtn" class="mochila-add-btn">+ Añadir</button>
+                </div>
+                <div class="mochila-lista-container" id="mochilaListaContainer">
+                    <div class="mochila-lista" id="mochilaLista"></div>
+                </div>
+                
+                <!-- SECCIÓN DE COMIDA -->
+                <div class="comida-seccion">
+                    <div class="mochila-seccion-titulo">🍗 COMIDA</div>
+                    <div class="comida-controles">
+                        <button class="comida-btn" id="comidaRestar">-</button>
+                        <div class="comida-info">
+                            <div class="comida-valor" id="comidaRaciones">0</div>
+                            <div class="comida-label">Raciones</div>
+                        </div>
+                        <button class="comida-btn" id="comidaSumar">+</button>
+                    </div>
+                    <div class="comida-add-section">
+                        <input type="text" id="comidaInput" class="comida-add-input" placeholder="Otro alimento...">
+                        <button id="comidaAddBtn" class="comida-add-btn">Añadir</button>
+                    </div>
+                    <div class="comida-lista" id="comidaLista"></div>
+                </div>
+                
+                <div class="mochila-equipo-inicial">
+                    <div class="mochila-seccion-titulo">⚔️ EQUIPO INICIAL</div>
+                    <div id="mochilaEquipoInicial" class="mochila-lista"></div>
+                </div>
+                
+                <div class="mochila-mensaje" id="mochilaMensaje"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Detalle de Objeto (DOS COLUMNAS) -->
+    <div class="detalle-modal-overlay" id="detalleModalOverlay">
+        <div class="detalle-modal">
+            <div class="detalle-modal-header">
+                <h3>📦 DETALLE DEL OBJETO</h3>
+                <button class="detalle-modal-close" id="detalleModalClose">✕</button>
+            </div>
+            
+                        <div class="detalle-two-columns">
+                <div class="detalle-left-column">
+                    <div class="detalle-field">
+                        <label>Objeto:</label>
+                        <input type="text" id="detalleNombre" class="detalle-input" placeholder="Nombre del objeto" maxlength="30">
+                    </div>
+                    
+                    <!-- Checkbox para indicar si es un arma -->
+                    <div class="detalle-checkbox-row">
+                        <input type="checkbox" id="detalleEsArma">
+                        <label for="detalleEsArma">¿Es un arma?</label>
+                    </div>
+                    
+                    <!-- Estadísticas de arma (ocultas por defecto) -->
+                    <div class="detalle-stats" id="detalleStats">
+                        <div class="detalle-stat-row">
+                            <label>Daño:</label>
+                            <input type="text" id="detalleDano" class="detalle-stat-input" placeholder="Ej: 1d8" maxlength="10">
+                        </div>
+                        <div class="detalle-stat-row">
+                            <label>Tipo:</label>
+                            <select id="detalleTipoDano" class="detalle-stat-select">
+                                <option value="">-</option>
+                                <option value="Cortante">Cortante</option>
+                                <option value="Contundente">Contundente</option>
+                                <option value="Perforante">Perforante</option>
+                                <option value="Fuego">Fuego</option>
+                                <option value="Frío">Frío</option>
+                                <option value="Rayo">Rayo</option>
+                                <option value="Ácido">Ácido</option>
+                                <option value="Veneno">Veneno</option>
+                                <option value="Necrótico">Necrótico</option>
+                                <option value="Radiante">Radiante</option>
+                                <option value="Psíquico">Psíquico</option>
+                                <option value="Fuerza">Fuerza</option>
+                            </select>
+                        </div>
+                        <div class="detalle-stat-row">
+                            <label>Propiedades:</label>
+                            <input type="text" id="detallePropiedades" class="detalle-stat-input" style="width:120px;" placeholder="Ej: Ligera" maxlength="30">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detalle-right-column">
+                    <label style="font-size:11px; margin-bottom:5px;">Imagen:</label>
+                    <div class="detalle-imagen-container">
+                        <div id="detalleImagenPreview" class="detalle-imagen-preview">
+                            <img id="detalleImagen" src="" alt="Imagen del objeto">
+                            <div id="detalleImagenIcono" class="detalle-imagen-icono">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                    <path d="M23 19C23 19.5304 22.7893 20.0391 22.4142 20.4142C22.0391 20.7893 21.5304 21 21 21H3C2.46957 21 1.96086 20.7893 1.58579 20.4142C1.21071 20.0391 1 19.5304 1 19V8C1 7.46957 1.21071 6.96086 1.58579 6.58579C1.96086 6.21071 2.46957 6 3 6H7L9 3H15L17 6H21C21.5304 6 22.0391 6.21071 22.4142 6.58579C22.7893 6.96086 23 7.46957 23 8V19Z" stroke="#888" stroke-width="1.5"/>
+                                    <path d="M12 17C14.2091 17 16 15.2091 16 13C16 10.7909 14.2091 9 12 9C9.79086 9 8 10.7909 8 13C8 15.2091 9.79086 17 12 17Z" stroke="#888" stroke-width="1.5"/>
+                                </svg>
+                                <span>Arrastra o clic</span>
+                            </div>
+                        </div>
+                        <div class="detalle-imagen-delete">
+                            <button id="detalleImagenDelete" class="detalle-imagen-delete-btn">🗑️ Eliminar</button>
+                        </div>
+                    </div>
+                    <input type="file" id="detalleImagenInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+            
+            <div class="detalle-field">
+                <label>Descripción:</label>
+                <textarea id="detalleDescripcion" class="detalle-textarea" placeholder="Añade una descripción detallada..."></textarea>
+            </div>
+            
+            <div class="detalle-buttons">
+                <button class="detalle-btn detalle-btn-guardar" id="detalleGuardar">Guardar</button>
+                <button class="detalle-btn detalle-btn-cancelar" id="detalleCancelar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Armas -->
+    <div class="armas-modal-overlay" id="armasModalOverlay">
+        <div class="armas-modal">
+            <div class="armas-modal-header">
+                <h3>⚔️ ARMAS</h3>
+                <button class="armas-modal-close" id="armasModalClose">✕</button>
+            </div>
+            <div class="armas-modal-body">
+                <div class="armas-contador" id="armasContador">
+                    Armas: <span id="armasCantidad">0</span> / <span id="armasMaximo">2</span>
+                </div>
+                
+                <div class="armas-seccion-titulo">⚔️ ARMAS ADQUIRIDAS</div>
+                <div class="armas-add-section">
+                    <input type="text" id="armasInput" class="armas-input" placeholder="Nombre del arma..." maxlength="30">
+                    <button id="armasAddBtn" class="armas-add-btn">+ Añadir</button>
+                </div>
+                <div class="armas-lista-container" id="armasListaContainer">
+                    <div class="armas-lista" id="armasLista"></div>
+                </div>
+                
+                <div class="armas-equipo-inicial">
+                    <div class="armas-seccion-titulo">🛡️ ARMAS INICIALES</div>
+                    <div id="armasInicialesLista" class="armas-lista"></div>
+                </div>
+                
+                <div class="armas-mensaje" id="armasMensaje"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Artefactos -->
+    <div class="artefactos-modal-overlay" id="artefactosModalOverlay">
+        <div class="artefactos-modal">
+            <div class="artefactos-modal-header">
+                <h3>💍 ARTEFACTOS</h3>
+                <button class="artefactos-modal-close" id="artefactosModalClose">✕</button>
+            </div>
+            <div class="artefactos-modal-body">
+                <div class="artefactos-contador" id="artefactosContador">
+                    Artefactos: <span id="artefactosCantidad">0</span> / <span id="artefactosMaximo">1</span>
+                </div>
+                
+                <div class="artefactos-seccion-titulo">💍 ARTEFACTOS ADQUIRIDOS</div>
+                <div class="artefactos-add-section">
+                    <input type="text" id="artefactosInput" class="artefactos-input" placeholder="Nombre del artefacto..." maxlength="30">
+                    <button id="artefactosAddBtn" class="artefactos-add-btn">+ Añadir</button>
+                </div>
+                <div class="artefactos-lista-container" id="artefactosListaContainer">
+                    <div class="artefactos-lista" id="artefactosLista"></div>
+                </div>
+                
+                <div class="artefactos-mensaje" id="artefactosMensaje"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Conjuros -->
+    <div class="conjuros-modal-overlay" id="conjurosModalOverlay">
+        <div class="conjuros-modal">
+            <div class="conjuros-modal-header">
+                <h3>✨ CONJUROS</h3>
+                <button class="conjuros-modal-close" id="conjurosModalClose">✕</button>
+            </div>
+            <div class="conjuros-modal-body">
+                <div class="conjuros-contador" id="conjurosContador">
+                    Conjuros: <span id="conjurosCantidad">0</span> / <span id="conjurosMaximo">1</span>
+                </div>
+                
+                <div class="conjuros-seccion-titulo">✨ CONJUROS ADQUIRIDOS</div>
+                <div class="conjuros-add-section">
+                    <input type="text" id="conjurosInput" class="conjuros-input" placeholder="Nombre del conjuro..." maxlength="30">
+                    <button id="conjurosAddBtn" class="conjuros-add-btn">+ Añadir</button>
+                </div>
+                <div class="conjuros-lista-container" id="conjurosListaContainer">
+                    <div class="conjuros-lista" id="conjurosLista"></div>
+                </div>
+                
+                <div class="conjuros-mensaje" id="conjurosMensaje"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ficha-wrapper">
+        <div class="btn-guardar-container">
+            <button class="btn-guardar" id="btnGuardarFicha">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16L21 8V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21Z" stroke="#535353" stroke-width="1.5" fill="none"/>
+                    <path d="M16 3V8H21" stroke="#535353" stroke-width="1.5"/>
+                    <path d="M8 12H16" stroke="#535353" stroke-width="1.5"/>
+                    <path d="M8 16H16" stroke="#535353" stroke-width="1.5"/>
+                </svg>
+                GUARDAR
+            </button>
+        </div>
+
+                <!-- Botón VOLVER -->
+        <div class="btn-volver-container">
+            <button class="btn-volver" id="btnVolverFicha">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="#535353" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                VOLVER
+            </button>
+        </div>
+
+        <div class="btn-descargar-container">
+            <button class="btn-descargar" id="btnDescargarFicha">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="#535353" stroke-width="1.5"/>
+                    <path d="M7 10L12 15L17 10" stroke="#535353" stroke-width="1.5"/>
+                    <path d="M12 15V3" stroke="#535353" stroke-width="1.5"/>
+                </svg>
+                DESCARGAR FICHA
+            </button>
+        </div>
+
+        <div class="ficha" id="fichaPersonaje">
+            <!-- Logo Esential Dungeon -->
+            <img src="index.hyperesources/LOGO_DNC_LETRAS_v2.png" alt="Esential Dungeon" class="logo-dungeon">
+            <div class="recuadro-principal"></div>
+            <div class="cuadro-clase" id="cuadroClase">
+                <img class="icono-clase" id="iconoClase" src="index.hyperesources/LG_GUERRERO.png" alt="GUERRERO">
+            </div>
+            <div class="clase-label">CLASE</div>
+            <select id="selectorClase" class="selector-clase">
+                <option value="BARBARO">BÁRBARO</option>
+                <option value="BARDO">BARDO</option>
+                <option value="BRUJO">BRUJO</option>
+                <option value="CLERIGO">CLÉRIGO</option>
+                <option value="DRUIDA">DRUIDA</option>
+                <option value="EXPLORADOR">EXPLORADOR</option>
+                <option value="GUERRERO" selected>GUERRERO</option>
+                <option value="HECHICERO">HECHICERO</option>
+                <option value="MONJE">MONJE</option>
+                <option value="MAGO">MAGO</option>
+                <option value="PALADIN">PALADÍN</option>
+                <option value="PICARO">PÍCARO</option>
+            </select>
+            <div class="raza-label">RAZA</div>
+            <select id="selectorRaza" class="selector-raza">
+                <option value="HUMANO">HUMANO</option>
+                <option value="ENANO">ENANO</option>
+                <option value="ELFO">ELFO</option>
+                <option value="MEDIANO">MEDIANO</option>
+                <option value="DRACONIDO">DRACONIDO</option>
+                <option value="GNOMO">GNOMO</option>
+                <option value="SEMIELFO">SEMIELFO</option>
+                <option value="SEMIORCO">SEMIORCO</option>
+                <option value="TIEFLING">TIEFLING</option>
+            </select>
+            <div class="nombre-personaje-label">NOMBRE DEL PERSONAJE</div>
+            <div class="nombre-personaje-container">
+                <div id="nombrePersonaje" class="nombre-personaje" contenteditable="true">Nombre del personaje</div>
+            </div>
+            <div class="nombre-jugador-label">NOMBRE DEL JUGADOR</div>
+            <div class="nombre-jugador-container">
+                <div id="nombreJugador" class="nombre-jugador" contenteditable="true">Nombre del jugador</div>
+            </div>
+            <div class="nivel-selector">
+                <div class="btn-nivel" id="nivelDown">-</div>
+                <div class="nivel-indicador" id="nivelIndicador"><span id="nivelTexto">NIVEL 1</span></div>
+                <div class="btn-nivel" id="nivelUp">+</div>
+            </div>
+            <div class="descripcion-label">DESCRIPCIÓN Y TRASFONDO</div>
+            <div class="descripcion-container">
+                <div id="descripcionTexto" class="descripcion-texto" contenteditable="true">Escribe aquí...</div>
+            </div>
+            <div class="acciones-label">ACCIONES ESPECIALES</div>
+            <div class="acciones-container">
+                <div id="accionesTexto" class="acciones-texto"></div>
+            </div>
+            <div class="imagen-label">IMAGEN DEL PERSONAJE</div>
+            <div id="imagenContainer" class="imagen-container">
+                <img id="imagenPreview" class="imagen-preview" src="">
+                <div id="imagenUploadIcon" class="imagen-icono">
+                    <div class="imagen-icono-circulo">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                            <path d="M23 19C23 19.5304 22.7893 20.0391 22.4142 20.4142C22.0391 20.7893 21.5304 21 21 21H3C2.46957 21 1.96086 20.7893 1.58579 20.4142C1.21071 20.0391 1 19.5304 1 19V8C1 7.46957 1.21071 6.96086 1.58579 6.58579C1.96086 6.21071 2.46957 6 3 6H7L9 3H15L17 6H21C21.5304 6 22.0391 6.21071 22.4142 6.58579C22.7893 6.96086 23 7.46957 23 8V19Z" stroke="#888" stroke-width="1.5"/>
+                            <path d="M12 17C14.2091 17 16 15.2091 16 13C16 10.7909 14.2091 9 12 9C9.79086 9 8 10.7909 8 13C8 15.2091 9.79086 17 12 17Z" stroke="#888" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <span class="imagen-texto">Haz clic o arrastra</span>
+                    <span class="imagen-subtexto">PNG, JPG, GIF</span>
+                </div>
+            </div>
+            <input type="file" id="imagenFileInput" accept="image/*" style="display: none;">
+            <button id="imagenDeleteBtn" class="imagen-delete-btn">🗑️ Eliminar</button>
+            <div class="movimiento-label stat-label">MOVIMIENTO</div>
+            <div class="stat-container movimiento-container" id="movimientoContainer"><div class="stat-valor" id="movimientoValor">4</div></div>
+            <div class="armadura-label stat-label">ARMADURA</div>
+            <div class="stat-container armadura-container" id="armaduraContainer"><div class="stat-valor" id="armaduraValor">3</div></div>
+            <div class="objmax-label stat-label">OBJ. MAX.</div>
+            <div class="stat-container objmax-container" id="objmaxContainer"><div class="stat-valor" id="objmaxValor">4</div></div>
+            <div class="equipo-container arma-container" id="armaTexto">2x ARMA</div>
+            <div class="equipo-container artefacto-container" id="artefactoTexto">1x ARTEFACTO</div>
+            <div class="equipo-container conjuro-container" id="conjuroTexto">1x CONJURO</div>
+            <div class="equipo-container dinero-container" id="dineroTexto">DINERO</div>
+            <div class="equipo-container mochila-container" id="mochilaTexto">MOCHILA</div>
+            <div class="puntos-conjuro-titulo" id="puntosConjuroTitulo">PUNTOS DE CONJURO</div>
+            <div class="puntos-golpe-titulo" id="puntosGolpeTitulo">PUNTOS DE GOLPE</div>
+            <div class="salvacion-fondo"></div>
+            <div class="salvacion-titulo">TIRADAS DE SALVACIÓN</div>
+            <div class="salvacion-label label-fuerza">FUERZA</div>
+            <div class="salvacion-label label-constitucion">CONSTITUCIÓN</div>
+            <div class="salvacion-label label-sabiduria">SABIDURÍA</div>
+            <div class="salvacion-label label-destreza">DESTREZA</div>
+            <div class="salvacion-label label-inteligencia">INTELIGENCIA</div>
+            <div class="salvacion-label label-carisma">CARISMA</div>
+            <div class="salvacion-mod mod-fuerza" id="modFuerza"><span>+2</span></div>
+            <div class="salvacion-mod mod-constitucion" id="modConstitucion"><span>+2</span></div>
+            <div class="salvacion-mod mod-sabiduria" id="modSabiduria"><span>+2</span></div>
+            <div class="salvacion-mod mod-destreza" id="modDestreza"><span>+2</span></div>
+            <div class="salvacion-mod mod-inteligencia" id="modInteligencia"><span>+2</span></div>
+            <div class="salvacion-mod mod-carisma" id="modCarisma"><span>+2</span></div>
+            <div id="circulosConjuroContainer"></div>
+            <div id="corazonesPGContainer"></div>
+        </div>
+    </div>
+
+
+    
+    <script>
+        // ================================================
+        // COLORES DE CLASE
+        // ================================================
+        const COLORES_CLASE = {
+            BARBARO: "#8C473A", BARDO: "#7A3060", BRUJO: "#695684", CLERIGO: "#EABD46",
+            DRUIDA: "#5F914A", EXPLORADOR: "#6D5634", GUERRERO: "#A0A0A0", HECHICERO: "#C24738",
+            MONJE: "#E29933", MAGO: "#29838B", PALADIN: "#5BB0CD", PICARO: "#282828"
+        };
+
+        // ================================================
+        // RUTAS DE ICONOS DE CLASE
+        // ================================================
+        const ICONOS_CLASE = {
+            BARBARO: "index.hyperesources/LG_BARBARO.png", BARDO: "index.hyperesources/LG_BARDO.png",
+            BRUJO: "index.hyperesources/LG_BRUJO.png", CLERIGO: "index.hyperesources/LG_CLERIGO.png",
+            DRUIDA: "index.hyperesources/LG_DRUIDA.png", EXPLORADOR: "index.hyperesources/LG_EXPLORADOR.png",
+            GUERRERO: "index.hyperesources/LG_GUERRERO.png", HECHICERO: "index.hyperesources/LG_HECHICERO.png",
+            MONJE: "index.hyperesources/LG_MONJE.png", MAGO: "index.hyperesources/LG_MAGO.png",
+            PALADIN: "index.hyperesources/LG_PALADIN.png", PICARO: "index.hyperesources/LG_PICARO.png"
+        };
+
+        // ================================================
+        // ACCIONES ESPECIALES DE CLASE (nivel 1)
+        // ================================================
+        const ACCIONES_CLASE = {
+            BARBARO: "• Furia: 2 veces por aventura, entra en furia. Mientras dura: resistencia a daño físico, +2 daño con Fuerza, ventaja en pruebas de Fuerza. Dura 1 minuto.",
+            BARDO: "• Lanzar conjuros: Puedes lanzar conjuros de Bardo.<br>• Inspiración bárdica: Como acción adicional, da un dado de inspiración (1d6) a un aliado.",
+            BRUJO: "• Pacto mágico: Lanzas conjuros mediante espacios de pacto.<br>• Invocaciones sobrenaturales: Conoces una invocación (ej: Pacto del Tome).",
+            CLERIGO: "• Lanzar conjuros divinos: Puedes lanzar conjuros de Clérigo.<br>• Poder divino: Canaliza divinidad para expulsar muertos vivientes.",
+            DRUIDA: "• Lanzar conjuros druídicos: Puedes lanzar conjuros de Druida.<br>• Idioma druídico: Conoces el idioma secreto de los druidas.",
+            EXPLORADOR: "• Enemigo predilecto: Ventaja en pruebas para rastrear enemigos.<br>• Lanzar conjuros: Puedes lanzar conjuros de Explorador.",
+            GUERRERO: "• Estilo de combate: Elige un estilo de combate.<br>• Segundo viento: 1 vez/aventura, recuperas 1d10+1 PG como acción adicional.",
+            HECHICERO: "• Magia innata: Conoces 2 trucos y 2 conjuros de nivel 1.<br>• Origen hechicero: Obtienes habilidades de tu linaje mágico.",
+            MONJE: "• Artes marciales: Ataque desarmado causa 1d6. Usas Destreza para ataque y daño.<br>• Defensa sin armadura: CA = 10 + Destreza + Sabiduría.",
+            MAGO: "• Lanzar conjuros arcanos: Puedes lanzar conjuros de Mago.<br>• Recuperación arcana: 1 vez/aventura, recuperas espacios de conjuro en descanso corto.",
+            PALADIN: "• Imposición de manos: Pozos de curación (5 x nivel).<br>• Lanzar conjuros: Puedes lanzar conjuros de Paladín.",
+            PICARO: "• Ataque furtivo: 1 vez/turno, añade 1d6 de daño extra.<br>• Sigilo experto: Acción adicional para Esconderte, Desvincularte o Retirarte."
+        };
+
+        const ACCIONES_RAZA = {
+            HUMANO: "", ENANO: "• Resistencia enana: Resistencia al veneno y ventaja en salvaciones contra veneno.",
+            ELFO: "• Ascendencia feérica: Ventaja contra ser hechizado, no puedes ser dormido por magia.",
+            MEDIANO: "• Suerte mediana: Cuando sacas un 1, puedes repetir la tirada.",
+            DRACONIDO: "• Aliento de dragón: 1 vez/aventura, cono de 15 pies, daño 1d6 + nivel.<br>• Resistencia al daño: Resistencia al tipo de daño de tu aliento.",
+            GNOMO: "• Astucia gnoma: Ventaja en salvaciones de Inteligencia, Sabiduría y Carisma contra magia.",
+            SEMIELFO: "• Ascendencia feérica: Ventaja contra ser hechizado, no puedes ser dormido por magia.",
+            SEMIORCO: "• Resistente: 1 vez/aventura, cuando llegas a 0 PG, vuelves a 1 PG.",
+            TIEFLING: "• Resistencia infernal: Resistencia a daño por fuego.<br>• Legado infernal: Conoces el truco prestidigitación."
+        };
+
+        const DATOS_CLASE = {
+            BARBARO: { mov: 4, ca: 2, obj: 4 }, BARDO: { mov: 5, ca: 2, obj: 6 },
+            BRUJO: { mov: 5, ca: 2, obj: 5 }, CLERIGO: { mov: 5, ca: 2, obj: 5 },
+            DRUIDA: { mov: 5, ca: 2, obj: 4 }, EXPLORADOR: { mov: 6, ca: 2, obj: 5 },
+            GUERRERO: { mov: 4, ca: 3, obj: 4 }, HECHICERO: { mov: 5, ca: 2, obj: 5 },
+            MONJE: { mov: 6, ca: 2, obj: 4 }, MAGO: { mov: 5, ca: 2, obj: 5 },
+            PALADIN: { mov: 4, ca: 3, obj: 4 }, PICARO: { mov: 6, ca: 2, obj: 5 }
+        };
+
+        const DATOS_RAZA = {
+            HUMANO: { mov: 0, ca: 0, obj: 1 }, ENANO: { mov: 0, ca: 1, obj: 0 },
+            ELFO: { mov: 1, ca: 0, obj: 0 }, MEDIANO: { mov: 1, ca: 0, obj: 0 },
+            DRACONIDO: { mov: 0, ca: 1, obj: 0 }, GNOMO: { mov: 0, ca: 0, obj: 1 },
+            SEMIELFO: { mov: 0, ca: 0, obj: 0 }, SEMIORCO: { mov: 0, ca: 1, obj: 0 },
+            TIEFLING: { mov: 0, ca: 0, obj: 0 }
+        };
+
+        const EQUIPO_CLASE = {
+            BARBARO: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "0x CONJURO" },
+            BARDO: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            BRUJO: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            CLERIGO: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            DRUIDA: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            EXPLORADOR: { armas: "2x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            GUERRERO: { armas: "2x ARMA", artefactos: "1x ARTEFACTO", conjuros: "0x CONJURO" },
+            HECHICERO: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            MONJE: { armas: "0x ARMA", artefactos: "1x ARTEFACTO", conjuros: "0x CONJURO" },
+            MAGO: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "2x CONJURO" },
+            PALADIN: { armas: "1x ARMA", artefactos: "1x ARTEFACTO", conjuros: "1x CONJURO" },
+            PICARO: { armas: "1x ARMA", artefactos: "2x ARTEFACTO", conjuros: "0x CONJURO" }
+        };
+
+        const PC_CLASE = {
+            BARBARO: 0, BARDO: 3, BRUJO: 3, CLERIGO: 5, DRUIDA: 3, EXPLORADOR: 5,
+            GUERRERO: 0, HECHICERO: 5, MONJE: 0, MAGO: 5, PALADIN: 3, PICARO: 0
+        };
+
+        const PC_RAZA = {
+            HUMANO: 0, ENANO: 0, ELFO: 1, MEDIANO: 0, DRACONIDO: 0, GNOMO: 0,
+            SEMIELFO: 0, SEMIORCO: 0, TIEFLING: 1
+        };
+
+        const PG_CLASE = {
+            BARBARO: { 1: 9, 2: 14, 3: 18 }, BARDO: { 1: 5, 2: 7, 3: 9 },
+            BRUJO: { 1: 5, 2: 7, 3: 9 }, CLERIGO: { 1: 5, 2: 7, 3: 9 },
+            DRUIDA: { 1: 5, 2: 7, 3: 9 }, EXPLORADOR: { 1: 7, 2: 9, 3: 11 },
+            GUERRERO: { 1: 8, 2: 12, 3: 15 }, HECHICERO: { 1: 4, 2: 6, 3: 8 },
+            MONJE: { 1: 5, 2: 7, 3: 9 }, MAGO: { 1: 4, 2: 6, 3: 8 },
+            PALADIN: { 1: 7, 2: 10, 3: 13 }, PICARO: { 1: 5, 2: 7, 3: 9 }
+        };
+
+        const PG_RAZA = {
+            HUMANO: 0, ENANO: 0, ELFO: 0, MEDIANO: 0, DRACONIDO: 1, GNOMO: 0,
+            SEMIELFO: 1, SEMIORCO: 0, TIEFLING: 0
+        };
+
+        const CARACTERISTICAS_CLASE = {
+            BARBARO: { fue: 2, des: 1, con: 2, int: 0, sab: 1, car: 0 },
+            BARDO: { fue: 0, des: 2, con: 1, int: 1, sab: 0, car: 3 },
+            BRUJO: { fue: 0, des: 1, con: 1, int: 1, sab: 1, car: 3 },
+            CLERIGO: { fue: 1, des: 0, con: 1, int: 0, sab: 3, car: 2 },
+            DRUIDA: { fue: 0, des: 1, con: 1, int: 2, sab: 3, car: 0 },
+            EXPLORADOR: { fue: 1, des: 3, con: 1, int: 0, sab: 2, car: 0 },
+            GUERRERO: { fue: 3, des: 1, con: 2, int: 0, sab: 1, car: 0 },
+            HECHICERO: { fue: 0, des: 1, con: 2, int: 0, sab: 1, car: 3 },
+            MONJE: { fue: 1, des: 3, con: 1, int: 0, sab: 2, car: 0 },
+            MAGO: { fue: 0, des: 1, con: 1, int: 3, sab: 2, car: 0 },
+            PALADIN: { fue: 2, des: 0, con: 1, int: 0, sab: 1, car: 3 },
+            PICARO: { fue: 0, des: 3, con: 1, int: 1, sab: 0, car: 2 }
+        };
+
+        const CARACTERISTICAS_RAZA = {
+            HUMANO: { fue: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 },
+            ENANO: { fue: 0, des: 0, con: 2, int: 0, sab: 0, car: 0 },
+            ELFO: { fue: 0, des: 2, con: 0, int: 0, sab: 0, car: 0 },
+            MEDIANO: { fue: 0, des: 2, con: 0, int: 0, sab: 0, car: 0 },
+            DRACONIDO: { fue: 2, des: 0, con: 0, int: 0, sab: 0, car: 1 },
+            GNOMO: { fue: 0, des: 0, con: 0, int: 2, sab: 0, car: 0 },
+            SEMIELFO: { fue: 0, des: 0, con: 0, int: 0, sab: 0, car: 2 },
+            SEMIORCO: { fue: 2, des: 0, con: 1, int: 0, sab: 0, car: 0 },
+            TIEFLING: { fue: 0, des: 0, con: 0, int: 1, sab: 0, car: 2 }
+        };
+
+        // ================================================
+        // EQUIPO INICIAL CON DESCRIPCIONES (D&D 2024)
+        // ================================================
+        const EQUIPO_INICIAL_CLASE = {
+            BARBARO: [
+                { nombre: "Hacha grande", descripcion: "Un hacha de guerra pesada con hoja de acero y mango de madera reforzada. Ideal para golpes contundentes.", esArma: true, dano: "1d12", tipoDano: "Cortante", propiedades: "Pesada, A dos manos", imagen: null },
+                { nombre: "4 jabalinas", descripcion: "Jabalinas ligeras con punta de hierro, perfectas para arrojar a distancia.", esArma: true, dano: "1d6", tipoDano: "Perforante", propiedades: "Arrojadiza (alcance 30/120)", imagen: null },
+                { nombre: "Pack de explorador", descripcion: "Contiene: mochila, saco de dormir, cantimplora, yesca y pedernal, 10 antorchas, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            BARDO: [
+                { nombre: "Estoque", descripcion: "Espada ligera y elegante, perfecta para estocadas precisas.", esArma: true, dano: "1d8", tipoDano: "Perforante", propiedades: "Sutil", imagen: null },
+                { nombre: "Daga", descripcion: "Pequeña arma de hoja corta, fácil de ocultar.", esArma: true, dano: "1d4", tipoDano: "Perforante", propiedades: "Sutil, Ligera, Arrojadiza (alcance 20/60)", imagen: null },
+                { nombre: "Laúd", descripcion: "Instrumento musical de cuerdas pulsadas, ideal para acompañar canciones y hechizos.", esArma: false, imagen: null },
+                { nombre: "Armadura de cuero", descripcion: "Armadura ligera de cuero endurecido que ofrece protección sin sacrificar movilidad.", esArma: false, imagen: null },
+                { nombre: "Pack de artista", descripcion: "Contiene: mochila, saco de dormir, 2 disfraces, 5 velas, yesca y pedernal, cantimplora, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            BRUJO: [
+                { nombre: "Daga", descripcion: "Pequeña arma de hoja corta, fácil de ocultar.", esArma: true, dano: "1d4", tipoDano: "Perforante", propiedades: "Sutil, Ligera, Arrojadiza (alcance 20/60)", imagen: null },
+                { nombre: "Componentes arcanos", descripcion: "Bolsa con componentes materiales para lanzar conjuros.", esArma: false, imagen: null },
+                { nombre: "Pack de erudito", descripcion: "Contiene: mochila, libro de notas, pluma y tinta, 10 pergaminos, yesca y pedernal, cantimplora, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            CLERIGO: [
+                { nombre: "Maza", descripcion: "Arma contundente de una mano, bendecida por la fe.", esArma: true, dano: "1d6", tipoDano: "Contundente", propiedades: "Versátil (1d8)", imagen: null },
+                { nombre: "Escudo", descripcion: "Escudo redondo de madera reforzado con un borde de hierro y un umbo central.", esArma: false, imagen: null },
+                { nombre: "Símbolo sagrado", descripcion: "Amuleto o emblema que representa tu deidad, canaliza poder divino.", esArma: false, imagen: null },
+                { nombre: "Pack de sacerdote", descripcion: "Contiene: mochila, manta, 10 velas, yesca y pedernal, cantimplora, raciones para 5 días, estoque de incienso, vestiduras.", esArma: false, imagen: null }
+            ],
+            DRUIDA: [
+                { nombre: "Bastón", descripcion: "Bastón de madera nudosa, imbuido con energía natural.", esArma: true, dano: "1d6", tipoDano: "Contundente", propiedades: "Versátil (1d8)", imagen: null },
+                { nombre: "Escudo de madera", descripcion: "Escudo ligero hecho de madera reforzada.", esArma: false, imagen: null },
+                { nombre: "Muérdago", descripcion: "Planta sagrada usada como foco druídico para lanzar conjuros.", esArma: false, imagen: null },
+                { nombre: "Pack de explorador", descripcion: "Contiene: mochila, saco de dormir, cantimplora, yesca y pedernal, 10 antorchas, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            EXPLORADOR: [
+                { nombre: "Arco largo", descripcion: "Arco de gran tamaño con excelente alcance y potencia.", esArma: true, dano: "1d8", tipoDano: "Perforante", propiedades: "A dos manos, Munición (alcance 150/600)", imagen: null },
+                { nombre: "2 espadas cortas", descripcion: "Espadas ligeras ideales para combate ágil a dos manos.", esArma: true, dano: "1d6", tipoDano: "Perforante", propiedades: "Ligera, Sutil", imagen: null },
+                { nombre: "Armadura de cuero", descripcion: "Armadura ligera de cuero endurecido que ofrece protección sin sacrificar movilidad.", esArma: false, imagen: null },
+                { nombre: "Pack de explorador", descripcion: "Contiene: mochila, saco de dormir, cantimplora, yesca y pedernal, 10 antorchas, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            GUERRERO: [
+                { nombre: "Espada larga", descripcion: "Espada versátil de acero templado con empuñadura envuelta en cuero. Puede usarse a una o dos manos.", esArma: true, dano: "1d8", tipoDano: "Cortante", propiedades: "Versátil (1d10)", imagen: null },
+                { nombre: "Escudo", descripcion: "Escudo redondo de madera reforzado con un borde de hierro y un umbo central.", esArma: false, imagen: null },
+                { nombre: "Armadura de cuero", descripcion: "Armadura ligera de cuero endurecido que ofrece protección sin sacrificar movilidad.", esArma: false, imagen: null },
+                { nombre: "Pack de mazmorras", descripcion: "Contiene: mochila, palanca, martillo, 10 pitones, 10 antorchas, yesca y pedernal, raciones para 5 días, cantimplora y 50 pies de cuerda de cáñamo.", esArma: false, imagen: null }
+            ],
+            HECHICERO: [
+                { nombre: "Daga", descripcion: "Pequeña arma de hoja corta, fácil de ocultar.", esArma: true, dano: "1d4", tipoDano: "Perforante", propiedades: "Sutil, Ligera, Arrojadiza (alcance 20/60)", imagen: null },
+                { nombre: "Componentes arcanos", descripcion: "Bolsa con componentes materiales para lanzar conjuros.", esArma: false, imagen: null },
+                { nombre: "Pack de explorador", descripcion: "Contiene: mochila, saco de dormir, cantimplora, yesca y pedernal, 10 antorchas, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            MONJE: [
+                { nombre: "Bastón", descripcion: "Bastón de madera resistente, excelente para combate y apoyo.", esArma: true, dano: "1d6", tipoDano: "Contundente", propiedades: "Versátil (1d8)", imagen: null },
+                { nombre: "10 dardos", descripcion: "Pequeños proyectiles ligeros para arrojar.", esArma: true, dano: "1d4", tipoDano: "Perforante", propiedades: "Arrojadiza (alcance 20/60)", imagen: null },
+                { nombre: "Pack de explorador", descripcion: "Contiene: mochila, saco de dormir, cantimplora, yesca y pedernal, 10 antorchas, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            MAGO: [
+                { nombre: "Bastón", descripcion: "Bastón de madera que sirve como foco arcano.", esArma: true, dano: "1d6", tipoDano: "Contundente", propiedades: "Versátil (1d8)", imagen: null },
+                { nombre: "Daga", descripcion: "Pequeña arma de hoja corta, fácil de ocultar.", esArma: true, dano: "1d4", tipoDano: "Perforante", propiedades: "Sutil, Ligera, Arrojadiza (alcance 20/60)", imagen: null },
+                { nombre: "Libro de conjuros", descripcion: "Grimorio que contiene tus conjuros conocidos.", esArma: false, imagen: null },
+                { nombre: "Componentes arcanos", descripcion: "Bolsa con componentes materiales para lanzar conjuros.", esArma: false, imagen: null },
+                { nombre: "Pack de erudito", descripcion: "Contiene: mochila, libro de notas, pluma y tinta, 10 pergaminos, yesca y pedernal, cantimplora, raciones para 5 días.", esArma: false, imagen: null }
+            ],
+            PALADIN: [
+                { nombre: "Espada larga", descripcion: "Espada versátil de acero templado, símbolo de justicia.", esArma: true, dano: "1d8", tipoDano: "Cortante", propiedades: "Versátil (1d10)", imagen: null },
+                { nombre: "5 jabalinas", descripcion: "Jabalinas ligeras con punta de hierro, perfectas para arrojar a distancia.", esArma: true, dano: "1d6", tipoDano: "Perforante", propiedades: "Arrojadiza (alcance 30/120)", imagen: null },
+                { nombre: "Escudo", descripcion: "Escudo con el emblema de tu orden sagrada.", esArma: false, imagen: null },
+                { nombre: "Símbolo sagrado", descripcion: "Amuleto o emblema que representa tu deidad, canaliza poder divino.", esArma: false, imagen: null },
+                { nombre: "Pack de sacerdote", descripcion: "Contiene: mochila, manta, 10 velas, yesca y pedernal, cantimplora, raciones para 5 días, estoque de incienso, vestiduras.", esArma: false, imagen: null }
+            ],
+            PICARO: [
+                { nombre: "Espada corta", descripcion: "Arma ligera y maniobrable, perfecta para ataques rápidos.", esArma: true, dano: "1d6", tipoDano: "Perforante", propiedades: "Ligera, Sutil", imagen: null },
+                { nombre: "Arco corto", descripcion: "Arco compacto ideal para disparar desde las sombras.", esArma: true, dano: "1d6", tipoDano: "Perforante", propiedades: "A dos manos, Munición (alcance 80/320)", imagen: null },
+                { nombre: "Daga", descripcion: "Pequeña arma de hoja corta, fácil de ocultar.", esArma: true, dano: "1d4", tipoDano: "Perforante", propiedades: "Sutil, Ligera, Arrojadiza (alcance 20/60)", imagen: null },
+                { nombre: "Armadura de cuero", descripcion: "Armadura ligera que permite moverse sigilosamente.", esArma: false, imagen: null },
+                { nombre: "Herramientas de ladrón", descripcion: "Juego de ganzúas, palanca pequeña y otras herramientas para abrir cerraduras.", esArma: false, imagen: null },
+                { nombre: "Pack de mazmorras", descripcion: "Contiene: mochila, palanca, martillo, 10 pitones, 10 antorchas, yesca y pedernal, raciones para 5 días, cantimplora y 50 pies de cuerda de cáñamo.", esArma: false, imagen: null }
+            ]
+        };
+
+        const EQUIPO_INICIAL_RAZA = {
+            HUMANO: [],
+            ENANO: [{ nombre: "Pico de minero", descripcion: "Herramienta resistente para excavar y trabajar la piedra.", esArma: true, dano: "1d8", tipoDano: "Perforante", propiedades: "Pesada", imagen: null }],
+            ELFO: [
+                { nombre: "Arco largo", descripcion: "Arco élfico de gran precisión y elegancia.", esArma: true, dano: "1d8", tipoDano: "Perforante", propiedades: "A dos manos, Munición (alcance 150/600)", imagen: null }, 
+                { nombre: "20 flechas", descripcion: "Flechas de madera ligera con punta de acero.", esArma: false, imagen: null }
+            ],
+            MEDIANO: [],
+            DRACONIDO: [],
+            GNOMO: [{ nombre: "Herramientas de joyero", descripcion: "Juego de herramientas para trabajar gemas y metales preciosos.", esArma: false, imagen: null }],
+            SEMIELFO: [],
+            SEMIORCO: [],
+            TIEFLING: []
+        };
+
+        // ================================================
+        // CONFIGURACIÓN DE CÍRCULOS DE CONJURO Y CORAZONES
+        // ================================================
+        const CIRCULOS_CONFIG = { size: 44, gap: 5, maxRows: 12, startX: 157, startY: 694 };
+        const CORAZONES_CONFIG = { size: 50, gap: 5, maxRows: 12, startX: 889, startY: 694 };
+
+        let circulosContainer = null, maxPC = 0, circulosEstado = [];
+        let corazonesContainer = null, maxPG = 0, corazonesEstado = [];
+
+        // ================================================
+        // GESTOR DE DINERO
+        // ================================================
+        let dinero = { oro: 0, plata: 0, cobre: 0 };
+
+        function normalizarDinero() {
+            if (dinero.cobre >= 10) { dinero.plata += Math.floor(dinero.cobre / 10); dinero.cobre = dinero.cobre % 10; }
+            if (dinero.plata >= 10) { dinero.oro += Math.floor(dinero.plata / 10); dinero.plata = dinero.plata % 10; }
+        }
+
+        function actualizarModalDinero() {
+            document.getElementById('oroValor').textContent = dinero.oro;
+            document.getElementById('plataValor').textContent = dinero.plata;
+            document.getElementById('cobreValor').textContent = dinero.cobre;
+            document.getElementById('dineroTotal').innerHTML = `Total: ${dinero.oro} ORO, ${dinero.plata} PLATA, ${dinero.cobre} COBRE`;
+        }
+
+        function sumarMoneda(moneda) {
+            if (moneda === 'oro') dinero.oro++;
+            else if (moneda === 'plata') { dinero.plata++; normalizarDinero(); }
+            else if (moneda === 'cobre') { dinero.cobre++; normalizarDinero(); }
+            actualizarModalDinero();
+        }
+
+        function restarMoneda(moneda) {
+            if (moneda === 'oro') {
+                if (dinero.oro > 0) dinero.oro--;
+                else if (dinero.plata >= 10) { dinero.plata -= 10; dinero.oro++; dinero.oro--; }
+            } else if (moneda === 'plata') {
+                if (dinero.plata > 0) dinero.plata--;
+                else if (dinero.oro > 0) { dinero.oro--; dinero.plata += 9; }
+                else if (dinero.cobre >= 10) { dinero.cobre -= 10; dinero.plata++; dinero.plata--; }
+            } else if (moneda === 'cobre') {
+                if (dinero.cobre > 0) dinero.cobre--;
+                else if (dinero.plata > 0) { dinero.plata--; dinero.cobre += 9; }
+                else if (dinero.oro > 0) { dinero.oro--; dinero.plata += 9; dinero.cobre += 9; }
+            }
+            actualizarModalDinero();
+        }
+
+        // ================================================
+        // GESTOR DE COMIDA
+        // ================================================
+        let comida = { raciones: 0, otros: [] };
+
+        function actualizarComidaUI() {
+            document.getElementById('comidaRaciones').textContent = comida.raciones;
+            renderizarComidaLista();
+        }
+
+        function renderizarComidaLista() {
+            const lista = document.getElementById('comidaLista');
+            if (comida.otros.length === 0) {
+                lista.innerHTML = '<div class="mochila-vacia" style="padding:5px;">Sin otros alimentos</div>';
+                return;
+            }
+            lista.innerHTML = comida.otros.map((item, i) => 
+                `<div class="comida-item"><span>• ${item}</span><span class="comida-item-delete" data-index="${i}">✕</span></div>`
+            ).join('');
+            document.querySelectorAll('.comida-item-delete').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    comida.otros.splice(btn.dataset.index, 1);
+                    renderizarComidaLista();
+                });
+            });
+        }
+
+        // ================================================
+        // GESTOR DE MOCHILA
+        // ================================================
+        let mochila = [];
+        let equipoInicial = [];
+        let objetosConDetalle = {};
+        let objetoSeleccionado = null;
+        let imagenTemporal = null;
+
+        const mochilaModalOverlay = document.getElementById('mochilaModalOverlay');
+        const mochilaModalClose = document.getElementById('mochilaModalClose');
+        const mochilaTexto = document.getElementById('mochilaTexto');
+        const mochilaCantidad = document.getElementById('mochilaCantidad');
+        const mochilaMaximo = document.getElementById('mochilaMaximo');
+        const mochilaLista = document.getElementById('mochilaLista');
+        const mochilaListaContainer = document.getElementById('mochilaListaContainer');
+        const mochilaInput = document.getElementById('mochilaInput');
+        const mochilaAddBtn = document.getElementById('mochilaAddBtn');
+        const mochilaMensaje = document.getElementById('mochilaMensaje');
+        const mochilaEquipoInicial = document.getElementById('mochilaEquipoInicial');
+
+        const detalleModalOverlay = document.getElementById('detalleModalOverlay');
+        const detalleModalClose = document.getElementById('detalleModalClose');
+        const detalleNombre = document.getElementById('detalleNombre');
+        const detalleDescripcion = document.getElementById('detalleDescripcion');
+        const detalleGuardar = document.getElementById('detalleGuardar');
+        const detalleCancelar = document.getElementById('detalleCancelar');
+        const detalleImagenPreview = document.getElementById('detalleImagenPreview');
+        const detalleImagen = document.getElementById('detalleImagen');
+        const detalleImagenIcono = document.getElementById('detalleImagenIcono');
+        const detalleImagenInput = document.getElementById('detalleImagenInput');
+        const detalleImagenDelete = document.getElementById('detalleImagenDelete');
+        const detalleEsArma = document.getElementById('detalleEsArma');
+        const detalleStats = document.getElementById('detalleStats');
+        const detalleDano = document.getElementById('detalleDano');
+        const detalleTipoDano = document.getElementById('detalleTipoDano');
+        const detallePropiedades = document.getElementById('detallePropiedades');
+
+        // ================================================
+        // GESTOR DE ARMAS
+        // ================================================
+        let armasAdquiridas = [];
+        let armasIniciales = [];
+        
+        const armasModalOverlay = document.getElementById('armasModalOverlay');
+        const armasModalClose = document.getElementById('armasModalClose');
+        const armaTexto = document.getElementById('armaTexto');  // <-- AÑADIR ESTA LÍNEA
+        const armasCantidad = document.getElementById('armasCantidad');
+        const armasMaximo = document.getElementById('armasMaximo');
+        const armasLista = document.getElementById('armasLista');
+        const armasInicialesLista = document.getElementById('armasInicialesLista');
+        const armasInput = document.getElementById('armasInput');
+        const armasAddBtn = document.getElementById('armasAddBtn');
+        const armasMensaje = document.getElementById('armasMensaje');
+
+
+        function actualizarContadorMochila() {
+            const maxObj = parseInt(objmaxValor.textContent) || 4;
+            mochilaMaximo.textContent = maxObj;
+            mochilaCantidad.textContent = mochila.length;
+            if (mochila.length >= maxObj) {
+                mochilaAddBtn.disabled = true;
+                mochilaInput.disabled = true;
+                mochilaInput.placeholder = '¡Mochila llena!';
+            } else {
+                mochilaAddBtn.disabled = false;
+                mochilaInput.disabled = false;
+                mochilaInput.placeholder = 'Nombre del objeto...';
+            }
+            mochilaListaContainer.style.minHeight = mochila.length === 0 ? '80px' : '120px';
+            mochilaListaContainer.style.maxHeight = mochila.length === 0 ? '120px' : '180px';
+        }
+
+        function renderizarMochila() {
+            if (mochila.length === 0) {
+                mochilaLista.innerHTML = '<div class="mochila-vacia">🎒 Sin objetos adquiridos</div>';
+                return;
+            }
+            mochilaLista.innerHTML = '';
+            mochila.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'mochila-item';
+                const detalle = objetosConDetalle[item] || {};
+                const tieneDescripcion = detalle.descripcion ? ' 📝' : '';
+                // Eliminado el indicador de imagen 🖼️
+                itemDiv.innerHTML = `<span>• ${item}${tieneDescripcion}</span><button class="mochila-item-delete" data-index="${index}">✕</button>`;
+                itemDiv.addEventListener('click', (e) => { if (!e.target.classList.contains('mochila-item-delete')) abrirDetalleObjeto(index); });
+                mochilaLista.appendChild(itemDiv);
+            });
+            document.querySelectorAll('.mochila-item-delete').forEach(btn => {
+                btn.addEventListener('click', function(e) { e.stopPropagation(); eliminarObjetoAdquirido(parseInt(this.dataset.index)); });
+            });
+        }
+
+        function renderizarEquipoInicial() {
+            if (equipoInicial.length === 0) {
+                mochilaEquipoInicial.innerHTML = '<div class="mochila-vacia">✨ Sin equipo inicial</div>';
+                return;
+            }
+            mochilaEquipoInicial.innerHTML = '';
+            equipoInicial.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'mochila-item-inicial';
+                itemDiv.innerHTML = `<span>• ${item.nombre}</span>`;
+                itemDiv.addEventListener('click', () => mostrarDetalleEquipoInicial(item));
+                mochilaEquipoInicial.appendChild(itemDiv);
+            });
+        }
+
+        function mostrarDetalleEquipoInicial(item) {
+            detalleNombre.value = item.nombre;
+            detalleDescripcion.value = item.descripcion || '';
+            
+            if (item.esArma) {
+                detalleEsArma.checked = true;
+                detalleStats.classList.add('visible');
+                detalleDano.value = item.dano || '';
+                detalleTipoDano.value = item.tipoDano || '';
+                detallePropiedades.value = item.propiedades || '';
+            } else {
+                detalleEsArma.checked = false;
+                detalleStats.classList.remove('visible');
+            }
+            
+            detalleNombre.disabled = true;
+            detalleDescripcion.disabled = true;
+            detalleEsArma.disabled = true;
+                        // Ocultar completamente la opción de arma para objetos de mochila
+            detalleEsArma.parentElement.style.display = 'none';
+            detalleDano.disabled = true;
+            detalleTipoDano.disabled = true;
+            detallePropiedades.disabled = true;
+            
+            detalleGuardar.style.display = 'none';
+            detalleCancelar.textContent = 'Cerrar';
+            
+            detalleImagenPreview.style.cursor = 'default';
+            detalleImagenPreview.onclick = null;
+            
+            if (item.imagen) {
+                detalleImagen.src = item.imagen;
+                detalleImagen.style.display = 'block';
+                detalleImagenIcono.style.display = 'none';
+            } else {
+                detalleImagen.style.display = 'none';
+                detalleImagenIcono.style.display = 'flex';
+            }
+            
+            detalleImagenDelete.style.display = 'none';
+            detalleModalOverlay.style.display = 'flex';
+        }
+
+        function abrirDetalleObjeto(index) {
+            objetoSeleccionado = index;
+            const nombreObjeto = mochila[index];
+            const detalle = objetosConDetalle[nombreObjeto] || {};
+            
+            detalleNombre.value = nombreObjeto;
+            detalleDescripcion.value = detalle.descripcion || '';
+            
+            // Cargar estadísticas de arma
+            if (detalle.esArma) {
+                detalleEsArma.checked = true;
+                detalleStats.classList.add('visible');
+                detalleDano.value = detalle.dano || '';
+                detalleTipoDano.value = detalle.tipoDano || '';
+                detallePropiedades.value = detalle.propiedades || '';
+            } else {
+                detalleEsArma.checked = false;
+                detalleStats.classList.remove('visible');
+                detalleDano.value = '';
+                detalleTipoDano.value = '';
+                detallePropiedades.value = '';
+            }
+            
+            detalleNombre.disabled = false;
+            detalleDescripcion.disabled = false;
+            // El checkbox "¿Es un arma?" está deshabilitado para objetos de la mochila
+            // porque las armas se gestionan en su propio modal
+            detalleEsArma.disabled = true;
+            detalleDano.disabled = false;
+            detalleTipoDano.disabled = false;
+            detallePropiedades.disabled = false;
+            detalleGuardar.style.display = 'flex';
+            detalleCancelar.textContent = 'Cancelar';
+            
+            detalleImagenPreview.style.cursor = 'pointer';
+            detalleImagenPreview.onclick = () => detalleImagenInput.click();
+            
+            if (detalle.imagen) {
+                detalleImagen.src = detalle.imagen;
+                detalleImagen.style.display = 'block';
+                detalleImagenIcono.style.display = 'none';
+                detalleImagenDelete.style.display = 'inline-block';
+            } else {
+                detalleImagen.style.display = 'none';
+                detalleImagenIcono.style.display = 'flex';
+                detalleImagenDelete.style.display = 'none';
+            }
+            
+            imagenTemporal = detalle.imagen || null;
+            detalleModalOverlay.style.display = 'flex';
+            detalleNombre.focus();
+        }
+
+        function guardarDetalleObjeto() {
+            // Si es un arma adquirida (objetoSeleccionado === -1)
+            if (objetoSeleccionado === -1 && objetoArmaSeleccionada !== null) {
+                const arma = armasAdquiridas[objetoArmaSeleccionada];
+                arma.nombre = detalleNombre.value.trim();
+                arma.descripcion = detalleDescripcion.value.trim();
+                arma.dano = detalleDano.value.trim() || null;
+                arma.tipoDano = detalleTipoDano.value || null;
+                arma.propiedades = detallePropiedades.value.trim() || null;
+                arma.imagen = imagenTemporal;
+                
+                renderizarArmasAdquiridas();
+                detalleModalOverlay.style.display = 'none';
+                objetoSeleccionado = null;
+                objetoArmaSeleccionada = null;
+                return;
+
+                
+            }
+
+                        // Si es un artefacto adquirido (objetoSeleccionado === -2)
+            if (objetoSeleccionado === -2 && objetoArtefactoSeleccionado !== null) {
+                const artefacto = artefactosAdquiridos[objetoArtefactoSeleccionado];
+                artefacto.nombre = detalleNombre.value.trim();
+                artefacto.descripcion = detalleDescripcion.value.trim();
+                artefacto.imagen = imagenTemporal;
+                
+                renderizarArtefactosAdquiridos();
+                detalleModalOverlay.style.display = 'none';
+                objetoSeleccionado = null;
+                objetoArtefactoSeleccionado = null;
+                return;
+            }
+            
+            // Si es un conjuro adquirido (objetoSeleccionado === -3)
+            if (objetoSeleccionado === -3 && objetoConjuroSeleccionado !== null) {
+                const conjuro = conjurosAdquiridos[objetoConjuroSeleccionado];
+                conjuro.nombre = detalleNombre.value.trim();
+                conjuro.descripcion = detalleDescripcion.value.trim();
+                conjuro.imagen = imagenTemporal;
+                
+                renderizarConjurosAdquiridos();
+                detalleModalOverlay.style.display = 'none';
+                objetoSeleccionado = null;
+                objetoConjuroSeleccionado = null;
+                return;
+            }
+
+            // Código original para objetos de la mochila
+            if (objetoSeleccionado === null) return;
+            
+            const nombreOriginal = mochila[objetoSeleccionado];
+            const nuevoNombre = detalleNombre.value.trim();
+            const descripcion = detalleDescripcion.value.trim();
+            const esArma = detalleEsArma.checked;
+            
+            if (nuevoNombre === '') { alert('El nombre del objeto no puede estar vacío'); return; }
+            
+            const detalleCompleto = {
+                descripcion,
+                imagen: imagenTemporal,
+                esArma: esArma
+            };
+            
+            if (esArma) {
+                detalleCompleto.dano = detalleDano.value.trim() || null;
+                detalleCompleto.tipoDano = detalleTipoDano.value || null;
+                detalleCompleto.propiedades = detallePropiedades.value.trim() || null;
+            }
+            
+            if (nuevoNombre !== nombreOriginal) {
+                objetosConDetalle[nuevoNombre] = detalleCompleto;
+                delete objetosConDetalle[nombreOriginal];
+                mochila[objetoSeleccionado] = nuevoNombre;
+            } else {
+                objetosConDetalle[nombreOriginal] = detalleCompleto;
+            }
+            
+            renderizarMochila();
+            detalleModalOverlay.style.display = 'none';
+            objetoSeleccionado = null;
+        }
+
+        function añadirObjetoAdquirido() {
+            const nombre = mochilaInput.value.trim();
+            const maxObj = parseInt(objmaxValor.textContent) || 4;
+            
+            // Evitar que se añadan objetos con nombres de armas conocidas
+            const esArmaConocida = armasIniciales.some(arma => arma.nombre.toLowerCase() === nombre.toLowerCase());
+            if (esArmaConocida) {
+                mochilaMensaje.textContent = '¡Las armas se gestionan en el apartado ARMAS!';
+                return;
+            }
+            
+            if (nombre === '') { mochilaMensaje.textContent = 'Escribe el nombre del objeto'; return; }
+            if (mochila.length >= maxObj) { mochilaMensaje.textContent = `¡Límite alcanzado! Máximo ${maxObj} objetos`; return; }
+            
+            mochila.push(nombre);
+            mochilaInput.value = '';
+            mochilaMensaje.textContent = '';
+            actualizarContadorMochila();
+            renderizarMochila();
+        }
+
+        function eliminarObjetoAdquirido(index) {
+            const nombreObjeto = mochila[index];
+            delete objetosConDetalle[nombreObjeto];
+            mochila.splice(index, 1);
+            actualizarContadorMochila();
+            renderizarMochila();
+            mochilaMensaje.textContent = '';
+        }
+
+
+        function resetearEquipoInicial() {
+            // Reiniciar el contador de raciones antes de extraer las nuevas
+            comida.raciones = 0;
+            
+            inicializarEquipoInicial();
+            renderizarEquipoInicial();
+            actualizarComidaUI();
+        }
+        // ================================================
+        // FUNCIÓN PARA EXTRAER RACIONES DEL EQUIPO INICIAL
+        // ================================================
+        function extraerRacionesDeEquipoInicial() {
+            const nuevasRaciones = { ganadas: 0, itemsParaEliminar: [] };
+            
+            equipoInicial.forEach((item, index) => {
+                // Buscar patrones de raciones en el nombre o descripción
+                const textoCompleto = (item.nombre + ' ' + (item.descripcion || '')).toLowerCase();
+                
+                // Patrones: "raciones para X días", "X raciones", "comida para X días", "raciones para 5 días"
+                const patrones = [
+                    /raciones para (\d+)\s*días?/i,
+                    /(\d+)\s*raciones/i,
+                    /comida para (\d+)\s*días?/i,
+                    /ración(?:es)?\s*(?:para|de)\s*(\d+)/i
+                ];
+                
+                for (const patron of patrones) {
+                    const match = textoCompleto.match(patron);
+                    if (match) {
+                        nuevasRaciones.ganadas += parseInt(match[1]);
+                        nuevasRaciones.itemsParaEliminar.push(index);
+                        break;
+                    }
+                }
+            });
+            
+            // Eliminar items procesados (de atrás hacia adelante para no afectar índices)
+            nuevasRaciones.itemsParaEliminar.sort((a, b) => b - a).forEach(index => {
+                equipoInicial.splice(index, 1);
+            });
+            
+            if (nuevasRaciones.ganadas > 0) {
+                comida.raciones += nuevasRaciones.ganadas;
+                actualizarComidaUI();
+                console.log(`🍗 ${nuevasRaciones.ganadas} raciones extraídas del equipo inicial`);
+            }
+            
+            return nuevasRaciones.ganadas;
+        }
+
+        function inicializarEquipoInicial() {
+            const clase = selectorClase.value;
+            const raza = selectorRaza.value;
+            
+            // Obtener todos los items de clase y raza
+            let itemsClase = EQUIPO_INICIAL_CLASE[clase] || [];
+            let itemsRaza = EQUIPO_INICIAL_RAZA[raza] || [];
+            
+            // FILTRAR para excluir las armas (esArma: true)
+            itemsClase = itemsClase.filter(item => !item.esArma);
+            itemsRaza = itemsRaza.filter(item => !item.esArma);
+            
+            equipoInicial = [...itemsClase, ...itemsRaza];
+            extraerRacionesDeEquipoInicial();
+        }
+
+        // ================================================
+        // FUNCIONES PARA ARMAS
+        // ================================================
+        function extraerArmasIniciales() {
+            armasIniciales = [];
+            
+            const clase = selectorClase.value;
+            const raza = selectorRaza.value;
+            
+            // Obtener armas directamente de EQUIPO_INICIAL_CLASE
+            const itemsClase = EQUIPO_INICIAL_CLASE[clase] || [];
+            const itemsRaza = EQUIPO_INICIAL_RAZA[raza] || [];
+            
+            // Filtrar solo los items que son armas (esArma: true)
+            const armasClase = itemsClase.filter(item => item.esArma === true);
+            const armasRaza = itemsRaza.filter(item => item.esArma === true);
+            
+            // Combinar y eliminar duplicados por nombre
+            const todasLasArmas = [...armasClase, ...armasRaza];
+            const nombresUnicos = new Set();
+            
+            todasLasArmas.forEach(arma => {
+                if (!nombresUnicos.has(arma.nombre)) {
+                    nombresUnicos.add(arma.nombre);
+                    armasIniciales.push({ ...arma });
+                }
+            });
+        }
+
+        function actualizarContadorArmas() {
+            const maxArmas = parseInt(armaTexto.textContent.split('x')[0]) || 2;
+            armasMaximo.textContent = maxArmas;
+            armasCantidad.textContent = armasAdquiridas.length;
+            
+            if (armasAdquiridas.length >= maxArmas) {
+                armasAddBtn.disabled = true;
+                armasInput.disabled = true;
+                armasInput.placeholder = '¡Límite de armas alcanzado!';
+            } else {
+                armasAddBtn.disabled = false;
+                armasInput.disabled = false;
+                armasInput.placeholder = 'Nombre del arma...';
+            }
+        }
+
+        function renderizarArmasAdquiridas() {
+            if (armasAdquiridas.length === 0) {
+                armasLista.innerHTML = '<div class="mochila-vacia">⚔️ Sin armas adquiridas</div>';
+                return;
+            }
+            armasLista.innerHTML = '';
+            armasAdquiridas.forEach((arma, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'arma-item';
+                const detalle = objetosConDetalle[arma.nombre] || {};
+                const tieneDescripcion = detalle.descripcion ? ' 📝' : '';
+                itemDiv.innerHTML = `<span>• ${arma.nombre}${tieneDescripcion}</span><button class="arma-item-delete" data-index="${index}">✕</button>`;
+                itemDiv.addEventListener('click', (e) => { if (!e.target.classList.contains('arma-item-delete')) abrirDetalleArmaAdquirida(index); });
+                armasLista.appendChild(itemDiv);
+            });
+            document.querySelectorAll('.arma-item-delete').forEach(btn => {
+                btn.addEventListener('click', function(e) { e.stopPropagation(); eliminarArmaAdquirida(parseInt(this.dataset.index)); });
+            });
+        }
+
+        function renderizarArmasIniciales() {
+            if (armasIniciales.length === 0) {
+                armasInicialesLista.innerHTML = '<div class="mochila-vacia">🛡️ Sin armas iniciales</div>';
+                return;
+            }
+            armasInicialesLista.innerHTML = '';
+            armasIniciales.forEach((arma, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'arma-item-inicial';
+                itemDiv.innerHTML = `<span>• ${arma.nombre}</span>`;
+                itemDiv.addEventListener('click', () => mostrarDetalleArmaInicial(arma));
+                armasInicialesLista.appendChild(itemDiv);
+            });
+        }
+
+        function abrirDetalleArmaAdquirida(index) {
+            const arma = armasAdquiridas[index];
+            objetoSeleccionado = -1; // Marcador especial para armas adquiridas
+            objetoArmaSeleccionada = index;
+            
+            detalleNombre.value = arma.nombre;
+            detalleDescripcion.value = arma.descripcion || '';
+            
+            // Siempre es un arma
+            detalleEsArma.checked = true;
+            detalleStats.classList.add('visible');
+            detalleDano.value = arma.dano || '';
+            detalleTipoDano.value = arma.tipoDano || '';
+            detallePropiedades.value = arma.propiedades || '';
+            
+            detalleNombre.disabled = false;
+            detalleDescripcion.disabled = false;
+            detalleEsArma.disabled = true; // No se puede desmarcar porque es un arma
+            detalleDano.disabled = false;
+            detalleTipoDano.disabled = false;
+            detallePropiedades.disabled = false;
+            detalleGuardar.style.display = 'flex';
+            detalleCancelar.textContent = 'Cancelar';
+            
+            detalleImagenPreview.style.cursor = 'pointer';
+            detalleImagenPreview.onclick = () => detalleImagenInput.click();
+            
+            if (arma.imagen) {
+                detalleImagen.src = arma.imagen;
+                detalleImagen.style.display = 'block';
+                detalleImagenIcono.style.display = 'none';
+                detalleImagenDelete.style.display = 'inline-block';
+            } else {
+                detalleImagen.style.display = 'none';
+                detalleImagenIcono.style.display = 'flex';
+                detalleImagenDelete.style.display = 'none';
+            }
+            
+            imagenTemporal = arma.imagen || null;
+            detalleModalOverlay.style.display = 'flex';
+            detalleNombre.focus();
+        }
+
+        function mostrarDetalleArmaInicial(arma) {
+            detalleNombre.value = arma.nombre;
+            detalleDescripcion.value = arma.descripcion || '';
+            
+            detalleEsArma.checked = true;
+            detalleStats.classList.add('visible');
+            detalleDano.value = arma.dano || '';
+            detalleTipoDano.value = arma.tipoDano || '';
+            detallePropiedades.value = arma.propiedades || '';
+            
+            detalleNombre.disabled = true;
+            detalleDescripcion.disabled = true;
+            detalleEsArma.disabled = true;
+            detalleDano.disabled = true;
+            detalleTipoDano.disabled = true;
+            detallePropiedades.disabled = true;
+            
+            detalleGuardar.style.display = 'none';
+            detalleCancelar.textContent = 'Cerrar';
+            
+            detalleImagenPreview.style.cursor = 'default';
+            detalleImagenPreview.onclick = null;
+            
+            if (arma.imagen) {
+                detalleImagen.src = arma.imagen;
+                detalleImagen.style.display = 'block';
+                detalleImagenIcono.style.display = 'none';
+            } else {
+                detalleImagen.style.display = 'none';
+                detalleImagenIcono.style.display = 'flex';
+            }
+            
+            detalleImagenDelete.style.display = 'none';
+            detalleModalOverlay.style.display = 'flex';
+        }
+
+        function añadirArmaAdquirida() {
+            const nombre = armasInput.value.trim();
+            const maxArmas = parseInt(armaTexto.textContent.split('x')[0]) || 2;
+            
+            if (nombre === '') { armasMensaje.textContent = 'Escribe el nombre del arma'; return; }
+            if (armasAdquiridas.length >= maxArmas) { armasMensaje.textContent = `¡Límite alcanzado! Máximo ${maxArmas} armas`; return; }
+            
+            const nuevaArma = {
+                nombre: nombre,
+                descripcion: '',
+                esArma: true,
+                dano: '',
+                tipoDano: '',
+                propiedades: '',
+                imagen: null
+            };
+            
+            armasAdquiridas.push(nuevaArma);
+            armasInput.value = '';
+            armasMensaje.textContent = '';
+            
+            actualizarContadorArmas();
+            renderizarArmasAdquiridas();
+        }
+
+        function eliminarArmaAdquirida(index) {
+            armasAdquiridas.splice(index, 1);
+            actualizarContadorArmas();
+            renderizarArmasAdquiridas();
+            armasMensaje.textContent = '';
+        }
+
+        // Variable global para seguimiento de arma seleccionada
+        let objetoArmaSeleccionada = null;
+
+        // ================================================
+        // GESTOR DE ARTEFACTOS
+        // ================================================
+        let artefactosAdquiridos = [];
+        
+        const artefactosModalOverlay = document.getElementById('artefactosModalOverlay');
+        const artefactosModalClose = document.getElementById('artefactosModalClose');
+        const artefactosCantidad = document.getElementById('artefactosCantidad');
+        const artefactosMaximo = document.getElementById('artefactosMaximo');
+        const artefactosLista = document.getElementById('artefactosLista');
+        const artefactosInput = document.getElementById('artefactosInput');
+        const artefactosAddBtn = document.getElementById('artefactosAddBtn');
+        const artefactosMensaje = document.getElementById('artefactosMensaje');
+
+        function actualizarContadorArtefactos() {
+            const maxArtefactos = parseInt(artefactoTexto.textContent.split('x')[0]) || 1;
+            artefactosMaximo.textContent = maxArtefactos;
+            artefactosCantidad.textContent = artefactosAdquiridos.length;
+            
+            if (artefactosAdquiridos.length >= maxArtefactos) {
+                artefactosAddBtn.disabled = true;
+                artefactosInput.disabled = true;
+                artefactosInput.placeholder = '¡Límite de artefactos alcanzado!';
+            } else {
+                artefactosAddBtn.disabled = false;
+                artefactosInput.disabled = false;
+                artefactosInput.placeholder = 'Nombre del artefacto...';
+            }
+        }
+
+        function renderizarArtefactosAdquiridos() {
+            if (artefactosAdquiridos.length === 0) {
+                artefactosLista.innerHTML = '<div class="mochila-vacia">💍 Sin artefactos adquiridos</div>';
+                return;
+            }
+            artefactosLista.innerHTML = '';
+            artefactosAdquiridos.forEach((artefacto, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'artefacto-item';
+                const detalle = objetosConDetalle[artefacto.nombre] || {};
+                const tieneDescripcion = detalle.descripcion ? ' 📝' : '';
+                itemDiv.innerHTML = `<span>• ${artefacto.nombre}${tieneDescripcion}</span><button class="artefacto-item-delete" data-index="${index}">✕</button>`;
+                itemDiv.addEventListener('click', (e) => { if (!e.target.classList.contains('artefacto-item-delete')) abrirDetalleArtefactoAdquirido(index); });
+                artefactosLista.appendChild(itemDiv);
+            });
+            document.querySelectorAll('.artefacto-item-delete').forEach(btn => {
+                btn.addEventListener('click', function(e) { e.stopPropagation(); eliminarArtefactoAdquirido(parseInt(this.dataset.index)); });
+            });
+        }
+
+        function abrirDetalleArtefactoAdquirido(index) {
+            const artefacto = artefactosAdquiridos[index];
+            objetoSeleccionado = -2;
+            objetoArtefactoSeleccionado = index;
+            
+            detalleNombre.value = artefacto.nombre;
+            detalleDescripcion.value = artefacto.descripcion || '';
+            
+            detalleEsArma.checked = false;
+            detalleStats.classList.remove('visible');
+            
+            detalleNombre.disabled = false;
+            detalleDescripcion.disabled = false;
+            detalleEsArma.disabled = true;
+            detalleEsArma.parentElement.style.display = 'none';
+            detalleGuardar.style.display = 'flex';
+            detalleCancelar.textContent = 'Cancelar';
+            
+            detalleImagenPreview.style.cursor = 'pointer';
+            detalleImagenPreview.onclick = () => detalleImagenInput.click();
+            
+            if (artefacto.imagen) {
+                detalleImagen.src = artefacto.imagen;
+                detalleImagen.style.display = 'block';
+                detalleImagenIcono.style.display = 'none';
+                detalleImagenDelete.style.display = 'inline-block';
+            } else {
+                detalleImagen.style.display = 'none';
+                detalleImagenIcono.style.display = 'flex';
+                detalleImagenDelete.style.display = 'none';
+            }
+            
+            imagenTemporal = artefacto.imagen || null;
+            detalleModalOverlay.style.display = 'flex';
+            detalleNombre.focus();
+        }
+
+        function añadirArtefactoAdquirido() {
+            const nombre = artefactosInput.value.trim();
+            const maxArtefactos = parseInt(artefactoTexto.textContent.split('x')[0]) || 1;
+            
+            if (nombre === '') { artefactosMensaje.textContent = 'Escribe el nombre del artefacto'; return; }
+            if (artefactosAdquiridos.length >= maxArtefactos) { artefactosMensaje.textContent = `¡Límite alcanzado! Máximo ${maxArtefactos} artefactos`; return; }
+            
+            const nuevoArtefacto = {
+                nombre: nombre,
+                descripcion: '',
+                esArma: false,
+                imagen: null
+            };
+            
+            artefactosAdquiridos.push(nuevoArtefacto);
+            artefactosInput.value = '';
+            artefactosMensaje.textContent = '';
+            
+            actualizarContadorArtefactos();
+            renderizarArtefactosAdquiridos();
+        }
+
+        function eliminarArtefactoAdquirido(index) {
+            artefactosAdquiridos.splice(index, 1);
+            actualizarContadorArtefactos();
+            renderizarArtefactosAdquiridos();
+            artefactosMensaje.textContent = '';
+        }
+
+        let objetoArtefactoSeleccionado = null;
+
+                // ================================================
+        // GESTOR DE CONJUROS
+        // ================================================
+        let conjurosAdquiridos = [];
+        
+        const conjurosModalOverlay = document.getElementById('conjurosModalOverlay');
+        const conjurosModalClose = document.getElementById('conjurosModalClose');
+        const conjurosCantidad = document.getElementById('conjurosCantidad');
+        const conjurosMaximo = document.getElementById('conjurosMaximo');
+        const conjurosLista = document.getElementById('conjurosLista');
+        const conjurosInput = document.getElementById('conjurosInput');
+        const conjurosAddBtn = document.getElementById('conjurosAddBtn');
+        const conjurosMensaje = document.getElementById('conjurosMensaje');
+
+        function actualizarContadorConjuros() {
+            const maxConjuros = parseInt(conjuroTexto.textContent.split('x')[0]) || 1;
+            conjurosMaximo.textContent = maxConjuros;
+            conjurosCantidad.textContent = conjurosAdquiridos.length;
+            
+            if (conjurosAdquiridos.length >= maxConjuros) {
+                conjurosAddBtn.disabled = true;
+                conjurosInput.disabled = true;
+                conjurosInput.placeholder = '¡Límite de conjuros alcanzado!';
+            } else {
+                conjurosAddBtn.disabled = false;
+                conjurosInput.disabled = false;
+                conjurosInput.placeholder = 'Nombre del conjuro...';
+            }
+        }
+
+        function renderizarConjurosAdquiridos() {
+            if (conjurosAdquiridos.length === 0) {
+                conjurosLista.innerHTML = '<div class="mochila-vacia">✨ Sin conjuros adquiridos</div>';
+                return;
+            }
+            conjurosLista.innerHTML = '';
+            conjurosAdquiridos.forEach((conjuro, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'conjuro-item';
+                const detalle = objetosConDetalle[conjuro.nombre] || {};
+                const tieneDescripcion = detalle.descripcion ? ' 📝' : '';
+                itemDiv.innerHTML = `<span>• ${conjuro.nombre}${tieneDescripcion}</span><button class="conjuro-item-delete" data-index="${index}">✕</button>`;
+                itemDiv.addEventListener('click', (e) => { if (!e.target.classList.contains('conjuro-item-delete')) abrirDetalleConjuroAdquirido(index); });
+                conjurosLista.appendChild(itemDiv);
+            });
+            document.querySelectorAll('.conjuro-item-delete').forEach(btn => {
+                btn.addEventListener('click', function(e) { e.stopPropagation(); eliminarConjuroAdquirido(parseInt(this.dataset.index)); });
+            });
+        }
+
+        function abrirDetalleConjuroAdquirido(index) {
+            const conjuro = conjurosAdquiridos[index];
+            objetoSeleccionado = -3;
+            objetoConjuroSeleccionado = index;
+            
+            detalleNombre.value = conjuro.nombre;
+            detalleDescripcion.value = conjuro.descripcion || '';
+            
+            detalleEsArma.checked = false;
+            detalleStats.classList.remove('visible');
+            
+            detalleNombre.disabled = false;
+            detalleDescripcion.disabled = false;
+            detalleEsArma.disabled = true;
+            detalleEsArma.parentElement.style.display = 'none';
+            detalleGuardar.style.display = 'flex';
+            detalleCancelar.textContent = 'Cancelar';
+            
+            detalleImagenPreview.style.cursor = 'pointer';
+            detalleImagenPreview.onclick = () => detalleImagenInput.click();
+            
+            if (conjuro.imagen) {
+                detalleImagen.src = conjuro.imagen;
+                detalleImagen.style.display = 'block';
+                detalleImagenIcono.style.display = 'none';
+                detalleImagenDelete.style.display = 'inline-block';
+            } else {
+                detalleImagen.style.display = 'none';
+                detalleImagenIcono.style.display = 'flex';
+                detalleImagenDelete.style.display = 'none';
+            }
+            
+            imagenTemporal = conjuro.imagen || null;
+            detalleModalOverlay.style.display = 'flex';
+            detalleNombre.focus();
+        }
+
+        function añadirConjuroAdquirido() {
+            const nombre = conjurosInput.value.trim();
+            const maxConjuros = parseInt(conjuroTexto.textContent.split('x')[0]) || 1;
+            
+            if (nombre === '') { conjurosMensaje.textContent = 'Escribe el nombre del conjuro'; return; }
+            if (conjurosAdquiridos.length >= maxConjuros) { conjurosMensaje.textContent = `¡Límite alcanzado! Máximo ${maxConjuros} conjuros`; return; }
+            
+            const nuevoConjuro = {
+                nombre: nombre,
+                descripcion: '',
+                esArma: false,
+                imagen: null
+            };
+            
+            conjurosAdquiridos.push(nuevoConjuro);
+            conjurosInput.value = '';
+            conjurosMensaje.textContent = '';
+            
+            actualizarContadorConjuros();
+            renderizarConjurosAdquiridos();
+        }
+
+        function eliminarConjuroAdquirido(index) {
+            conjurosAdquiridos.splice(index, 1);
+            actualizarContadorConjuros();
+            renderizarConjurosAdquiridos();
+            conjurosMensaje.textContent = '';
+        }
+
+        let objetoConjuroSeleccionado = null;
+        
+        // ================================================
+        // FUNCIONES PARA PUNTOS DE CONJURO Y GOLPE
+        // ================================================
+        function calcularPC() { const clase = selectorClase.value, raza = selectorRaza.value; return (PC_CLASE[clase] || 0) + (PC_RAZA[raza] || 0); }
+        function crearCirculosConjuro() {
+            if (!circulosContainer) circulosContainer = document.getElementById('circulosConjuroContainer');
+            circulosContainer.innerHTML = ''; circulosEstado = [];
+            for (let i = 0; i <= maxPC; i++) {
+                const numero = i, columna = Math.floor(numero / CIRCULOS_CONFIG.maxRows), fila = numero % CIRCULOS_CONFIG.maxRows;
+                const x = CIRCULOS_CONFIG.startX - (columna * (CIRCULOS_CONFIG.size + CIRCULOS_CONFIG.gap));
+                const y = CIRCULOS_CONFIG.startY - (fila * (CIRCULOS_CONFIG.size + CIRCULOS_CONFIG.gap));
+                const circulo = document.createElement('div'); circulo.className = 'circulo-conjuro'; circulo.textContent = numero;
+                circulo.style.left = x + 'px'; circulo.style.top = y + 'px'; circulo.setAttribute('data-valor', numero);
+                circulo.addEventListener('click', (function(val) { return function() { togglePuntoConjuro(val); }; })(numero));
+                circulosContainer.appendChild(circulo); circulosEstado[numero] = true;
+            }
+        }
+        function togglePuntoConjuro(valor) {
+            const circulos = document.querySelectorAll('.circulo-conjuro');
+            for (let i = 0; i < circulos.length; i++) {
+                if (parseInt(circulos[i].textContent) === valor) {
+                    circulos[i].style.opacity = circulosEstado[valor] ? '0.3' : '1';
+                    circulosEstado[valor] = !circulosEstado[valor]; break;
+                }
+            }
+        }
+        function actualizarCirculosConjuro() {
+            maxPC = calcularPC();
+            if (maxPC > 0) { puntosConjuroTitulo.style.display = 'block'; crearCirculosConjuro(); actualizarColoresCirculos(); }
+            else { puntosConjuroTitulo.style.display = 'none'; if (circulosContainer) circulosContainer.innerHTML = ''; }
+        }
+        function actualizarColoresCirculos() {
+            const color = COLORES_CLASE[selectorClase.value];
+            document.querySelectorAll('.circulo-conjuro').forEach(c => { c.style.backgroundColor = color; });
+        }
+
+        function calcularPG() { const clase = selectorClase.value, raza = selectorRaza.value; return (PG_CLASE[clase][nivelActual] || 0) + (PG_RAZA[raza] || 0); }
+        function crearCorazonesPG() {
+            if (!corazonesContainer) corazonesContainer = document.getElementById('corazonesPGContainer');
+            corazonesContainer.innerHTML = ''; corazonesEstado = [];
+            const corazonCero = document.createElement('img'); corazonCero.className = 'corazon-pg'; corazonCero.src = 'index.hyperesources/BT_COR_NEG.png';
+            corazonCero.style.left = CORAZONES_CONFIG.startX + 'px'; corazonCero.style.top = CORAZONES_CONFIG.startY + 'px'; corazonCero.setAttribute('data-valor', '0');
+            corazonCero.addEventListener('click', () => togglePuntoGolpe(0)); corazonesContainer.appendChild(corazonCero); corazonesEstado[0] = true;
+            for (let i = 1; i <= maxPG; i++) {
+                const numero = i; let columna, fila;
+                if (numero < 12) { columna = 0; fila = numero; }
+                else { const offset = numero - 12; columna = Math.floor(offset / 12) + 1; fila = offset % 12; }
+                const x = CORAZONES_CONFIG.startX + (columna * (CORAZONES_CONFIG.size + CORAZONES_CONFIG.gap));
+                let y = fila === 0 ? CORAZONES_CONFIG.startY : CORAZONES_CONFIG.startY - (fila * (CORAZONES_CONFIG.size + CORAZONES_CONFIG.gap));
+                const container = document.createElement('div'); container.style.position = 'absolute'; container.style.left = x + 'px'; container.style.top = y + 'px';
+                container.style.width = CORAZONES_CONFIG.size + 'px'; container.style.height = CORAZONES_CONFIG.size + 'px'; container.style.cursor = 'pointer';
+                const corazon = document.createElement('img'); corazon.src = 'index.hyperesources/BT_COR_ROJ.png';
+                corazon.style.width = '100%'; corazon.style.height = '100%'; corazon.style.position = 'absolute'; corazon.style.top = '0'; corazon.style.left = '0';
+                const numeroSpan = document.createElement('span'); numeroSpan.textContent = numero; numeroSpan.style.position = 'absolute';
+                numeroSpan.style.top = '50%'; numeroSpan.style.left = '50%'; numeroSpan.style.transform = 'translate(-50%, -50%)';
+                numeroSpan.style.color = '#FFFFFF'; numeroSpan.style.fontSize = '24px'; numeroSpan.style.fontWeight = 'bold';
+                numeroSpan.style.textShadow = '1px 1px 0px #000'; numeroSpan.style.zIndex = '2';
+                container.appendChild(corazon); container.appendChild(numeroSpan); container.setAttribute('data-valor', numero);
+                container.addEventListener('click', (function(val) { return function() { togglePuntoGolpe(val); }; })(numero));
+                corazonesContainer.appendChild(container); corazonesEstado[numero] = true;
+            }
+        }
+        function togglePuntoGolpe(valor) {
+            if (valor === 0) return;
+            const elementos = document.querySelectorAll('#corazonesPGContainer > div');
+            for (let i = 0; i < elementos.length; i++) {
+                if (parseInt(elementos[i].getAttribute('data-valor')) === valor) {
+                    elementos[i].style.opacity = corazonesEstado[valor] ? '0.3' : '1';
+                    corazonesEstado[valor] = !corazonesEstado[valor]; break;
+                }
+            }
+        }
+        function actualizarCorazonesPG() { maxPG = calcularPG(); if (maxPG > 0) crearCorazonesPG(); else if (corazonesContainer) corazonesContainer.innerHTML = ''; }
+
+        function calcularCaracteristicas() {
+            const clase = selectorClase.value, raza = selectorRaza.value;
+            const c = CARACTERISTICAS_CLASE[clase] || { fue: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
+            const r = CARACTERISTICAS_RAZA[raza] || { fue: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
+            return { fue: c.fue + r.fue, des: c.des + r.des, con: c.con + r.con, int: c.int + r.int, sab: c.sab + r.sab, car: c.car + r.car };
+        }
+        function actualizarSalvaciones() {
+            const s = calcularCaracteristicas();
+            document.querySelector('#modFuerza span').textContent = (s.fue >= 0 ? '+' : '') + s.fue;
+            document.querySelector('#modDestreza span').textContent = (s.des >= 0 ? '+' : '') + s.des;
+            document.querySelector('#modConstitucion span').textContent = (s.con >= 0 ? '+' : '') + s.con;
+            document.querySelector('#modInteligencia span').textContent = (s.int >= 0 ? '+' : '') + s.int;
+            document.querySelector('#modSabiduria span').textContent = (s.sab >= 0 ? '+' : '') + s.sab;
+            document.querySelector('#modCarisma span').textContent = (s.car >= 0 ? '+' : '') + s.car;
+        }
+        function actualizarColoresSalvaciones() {
+            const color = COLORES_CLASE[selectorClase.value];
+            document.querySelectorAll('.salvacion-mod').forEach(m => m.style.backgroundColor = color);
+        }
+
+        // ================================================
+        // ELEMENTOS DEL DOM Y FUNCIONES PRINCIPALES
+        // ================================================
+        const selectorClase = document.getElementById('selectorClase');
+        const selectorRaza = document.getElementById('selectorRaza');
+        const cuadroClase = document.getElementById('cuadroClase');
+        const iconoClase = document.getElementById('iconoClase');
+        const nivelIndicador = document.getElementById('nivelIndicador');
+        const nivelTexto = document.getElementById('nivelTexto');
+        const nombrePersonaje = document.getElementById('nombrePersonaje');
+        const nombreJugador = document.getElementById('nombreJugador');
+        const descripcionTexto = document.getElementById('descripcionTexto');
+        const movimientoValor = document.getElementById('movimientoValor');
+        const armaduraValor = document.getElementById('armaduraValor');
+        const objmaxValor = document.getElementById('objmaxValor');
+        const movimientoContainer = document.getElementById('movimientoContainer');
+        const armaduraContainer = document.getElementById('armaduraContainer');
+        const objmaxContainer = document.getElementById('objmaxContainer');
+        const artefactoTexto = document.getElementById('artefactoTexto');
+        const conjuroTexto = document.getElementById('conjuroTexto');
+        const dineroTexto = document.getElementById('dineroTexto');
+        const puntosConjuroTitulo = document.getElementById('puntosConjuroTitulo');
+        let nivelActual = 1;
+        let isNombrePlaceholder = true, isJugadorPlaceholder = true, isDescPlaceholder = true;
+
+        function actualizarAccionesEspeciales() {
+            const clase = selectorClase.value, raza = selectorRaza.value;
+            let texto = (ACCIONES_CLASE[clase] || "") + ((ACCIONES_RAZA[raza] && ACCIONES_RAZA[raza]) ? "<br><br>" + ACCIONES_RAZA[raza] : "");
+            document.getElementById('accionesTexto').innerHTML = texto || "• Sin acciones especiales";
+        }
+        function actualizarEstadisticas() {
+            const clase = selectorClase.value, raza = selectorRaza.value;
+            const cd = DATOS_CLASE[clase], rd = DATOS_RAZA[raza];
+            movimientoValor.textContent = cd.mov + rd.mov;
+            armaduraValor.textContent = cd.ca + rd.ca;
+            objmaxValor.textContent = cd.obj + rd.obj;
+            actualizarContadorMochila();
+        }
+        function actualizarEquipamiento() {
+            const clase = selectorClase.value, raza = selectorRaza.value;
+            let eq = EQUIPO_CLASE[clase]; if (!eq) return;
+            let armas = eq.armas, artefactos = eq.artefactos, conjuros = eq.conjuros;
+            if (raza === "HUMANO" || raza === "GNOMO") { const n = parseInt(artefactos.split('x')[0]) + 1; artefactos = n + 'x ARTEFACTO'; }
+            armaTexto.textContent = armas; 
+            artefactoTexto.textContent = artefactos; 
+            conjuroTexto.textContent = conjuros;
+            armaTexto.style.display = armas === "0x ARMA" ? 'none' : 'flex';
+            artefactoTexto.style.display = artefactos === "0x ARTEFACTO" ? 'none' : 'flex';
+            conjuroTexto.style.display = conjuros === "0x CONJURO" ? 'none' : 'flex';
+            
+            actualizarContadorArmas();
+            actualizarContadorArtefactos();
+            actualizarContadorConjuros();
+        }
+        function actualizarColoresEstadisticas() {
+            const color = COLORES_CLASE[selectorClase.value];
+            movimientoContainer.style.backgroundColor = color;
+            armaduraContainer.style.backgroundColor = color;
+            objmaxContainer.style.backgroundColor = color;
+        }
+        function cambiarNivel(delta) {
+            let nuevo = nivelActual + delta;
+            if (nuevo >= 1 && nuevo <= 3) {
+                nivelActual = nuevo; nivelTexto.textContent = `NIVEL ${nivelActual}`;
+                actualizarCirculosConjuro(); actualizarCorazonesPG(); actualizarEstadisticas();
+            }
+        }
+        function actualizarColores() {
+            const color = COLORES_CLASE[selectorClase.value];
+            cuadroClase.style.backgroundColor = color;
+            selectorClase.style.backgroundColor = color;
+            selectorRaza.style.backgroundColor = color;
+            nivelIndicador.style.backgroundColor = color;
+            actualizarColoresEstadisticas();
+            actualizarColoresCirculos();
+            actualizarColoresSalvaciones();
+        }
+        function actualizarIcono() { iconoClase.src = ICONOS_CLASE[selectorClase.value]; iconoClase.alt = selectorClase.value; }
+
+        function actualizarFicha() { 
+            actualizarIcono(); 
+            actualizarColores(); 
+            actualizarAccionesEspeciales(); 
+            actualizarEstadisticas(); 
+            actualizarEquipamiento(); 
+            actualizarContadorArtefactos();
+            actualizarCirculosConjuro(); 
+            actualizarCorazonesPG(); 
+            actualizarSalvaciones();
+            actualizarComidaUI(); // <-- AÑADIR ESTA LÍNEA
+        }
+
+        // Event listeners
+        selectorClase.addEventListener('change', () => { actualizarFicha(); resetearEquipoInicial(); });
+        selectorRaza.addEventListener('change', () => { actualizarFicha(); resetearEquipoInicial(); });
+        document.getElementById('nivelDown').addEventListener('click', () => cambiarNivel(-1));
+        document.getElementById('nivelUp').addEventListener('click', () => cambiarNivel(1));
+
+        // Widget de imagen
+        const imagenContainer = document.getElementById('imagenContainer');
+        const imagenFileInput = document.getElementById('imagenFileInput');
+        const imagenPreview = document.getElementById('imagenPreview');
+        const imagenUploadIcon = document.getElementById('imagenUploadIcon');
+        const imagenDeleteBtn = document.getElementById('imagenDeleteBtn');
+        imagenContainer.addEventListener('click', () => imagenFileInput.click());
+        imagenContainer.addEventListener('dragover', (e) => { e.preventDefault(); imagenContainer.style.backgroundColor = '#e8e8e8'; });
+        imagenContainer.addEventListener('dragleave', () => { imagenContainer.style.backgroundColor = '#f0f0f0'; });
+        imagenContainer.addEventListener('drop', (e) => {
+            e.preventDefault(); imagenContainer.style.backgroundColor = '#f0f0f0';
+            const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) procesarImagen(f);
+        });
+        imagenFileInput.addEventListener('change', (e) => { if (e.target.files[0]) procesarImagen(e.target.files[0]); });
+        function procesarImagen(file) {
+            if (!['image/png','image/jpeg','image/jpg','image/gif','image/webp'].includes(file.type)) { alert('Formato no soportado'); return; }
+            if (file.size > 5*1024*1024) { alert('Imagen > 5MB'); return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => { imagenPreview.src = ev.target.result; imagenPreview.style.display = 'block'; imagenUploadIcon.style.display = 'none'; imagenDeleteBtn.style.display = 'inline-block'; };
+            reader.readAsDataURL(file); imagenFileInput.value = '';
+        }
+        imagenDeleteBtn.addEventListener('click', () => { imagenPreview.src = ''; imagenPreview.style.display = 'none'; imagenUploadIcon.style.display = 'flex'; imagenDeleteBtn.style.display = 'none'; });
+
+        // Placeholders
+        nombrePersonaje.addEventListener('focus', function() { if (isNombrePlaceholder && this.innerText === 'Nombre del personaje') { this.innerText = ''; isNombrePlaceholder = false; this.style.fontSize = '30px'; this.style.color = '#535353'; } });
+        nombrePersonaje.addEventListener('blur', function() { if (this.innerText.trim() === '') { this.innerText = 'Nombre del personaje'; isNombrePlaceholder = true; this.style.fontSize = '15px'; this.style.color = '#C0C0C0'; } });
+        nombreJugador.addEventListener('focus', function() { if (isJugadorPlaceholder && this.innerText === 'Nombre del jugador') { this.innerText = ''; isJugadorPlaceholder = false; this.style.color = '#535353'; } });
+        nombreJugador.addEventListener('blur', function() { if (this.innerText.trim() === '') { this.innerText = 'Nombre del jugador'; isJugadorPlaceholder = true; this.style.color = '#C0C0C0'; } });
+        descripcionTexto.addEventListener('focus', function() { if (isDescPlaceholder && this.innerText === 'Escribe aquí...') { this.innerText = ''; isDescPlaceholder = false; this.style.color = '#535353'; } });
+        descripcionTexto.addEventListener('blur', function() { if (this.innerText.trim() === '') { this.innerText = 'Escribe aquí...'; isDescPlaceholder = true; this.style.color = '#C0C0C0'; } });
+
+        // Modal Dinero
+        const modalOverlay = document.getElementById('dineroModalOverlay');
+        dineroTexto.addEventListener('click', () => modalOverlay.style.display = 'flex');
+        document.getElementById('dineroModalClose').addEventListener('click', () => modalOverlay.style.display = 'none');
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.style.display = 'none'; });
+        document.querySelectorAll('.moneda-btn').forEach(btn => btn.addEventListener('click', function() { (this.dataset.accion === 'sumar' ? sumarMoneda : restarMoneda)(this.dataset.moneda); }));
+
+        // Modal Mochila
+        mochilaTexto.addEventListener('click', () => { actualizarContadorMochila(); renderizarMochila(); renderizarEquipoInicial(); actualizarComidaUI(); mochilaInput.value = ''; mochilaMensaje.textContent = ''; mochilaModalOverlay.style.display = 'flex'; });
+        mochilaModalClose.addEventListener('click', () => mochilaModalOverlay.style.display = 'none');
+        mochilaModalOverlay.addEventListener('click', (e) => { if (e.target === mochilaModalOverlay) mochilaModalOverlay.style.display = 'none'; });
+        mochilaAddBtn.addEventListener('click', añadirObjetoAdquirido);
+        mochilaInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') añadirObjetoAdquirido(); });
+
+        // Comida
+        document.getElementById('comidaSumar').addEventListener('click', () => { comida.raciones++; actualizarComidaUI(); });
+        document.getElementById('comidaRestar').addEventListener('click', () => { if (comida.raciones > 0) comida.raciones--; actualizarComidaUI(); });
+        document.getElementById('comidaAddBtn').addEventListener('click', () => { const inp = document.getElementById('comidaInput'); if (inp.value.trim()) { comida.otros.push(inp.value.trim()); inp.value = ''; renderizarComidaLista(); } });
+      
+        // Modal Armas
+        armaTexto.addEventListener('click', () => { 
+            extraerArmasIniciales();
+            actualizarContadorArmas(); 
+            renderizarArmasAdquiridas(); 
+            renderizarArmasIniciales(); 
+            armasInput.value = ''; 
+            armasMensaje.textContent = ''; 
+            armasModalOverlay.style.display = 'flex'; 
+        });
+        armasModalClose.addEventListener('click', () => armasModalOverlay.style.display = 'none');
+        armasModalOverlay.addEventListener('click', (e) => { if (e.target === armasModalOverlay) armasModalOverlay.style.display = 'none'; });
+        armasAddBtn.addEventListener('click', añadirArmaAdquirida);
+        armasInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') añadirArmaAdquirida(); });
+
+        // Modal Artefactos
+        artefactoTexto.addEventListener('click', () => { 
+            actualizarContadorArtefactos(); 
+            renderizarArtefactosAdquiridos(); 
+            artefactosInput.value = ''; 
+            artefactosMensaje.textContent = ''; 
+            artefactosModalOverlay.style.display = 'flex'; 
+        });
+        artefactosModalClose.addEventListener('click', () => artefactosModalOverlay.style.display = 'none');
+        artefactosModalOverlay.addEventListener('click', (e) => { if (e.target === artefactosModalOverlay) artefactosModalOverlay.style.display = 'none'; });
+        artefactosAddBtn.addEventListener('click', añadirArtefactoAdquirido);
+        artefactosInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') añadirArtefactoAdquirido(); });
+
+        // Modal Conjuros
+        conjuroTexto.addEventListener('click', () => { 
+            actualizarContadorConjuros(); 
+            renderizarConjurosAdquiridos(); 
+            conjurosInput.value = ''; 
+            conjurosMensaje.textContent = ''; 
+            conjurosModalOverlay.style.display = 'flex'; 
+        });
+        conjurosModalClose.addEventListener('click', () => conjurosModalOverlay.style.display = 'none');
+        conjurosModalOverlay.addEventListener('click', (e) => { if (e.target === conjurosModalOverlay) conjurosModalOverlay.style.display = 'none'; });
+        conjurosAddBtn.addEventListener('click', añadirConjuroAdquirido);
+        conjurosInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') añadirConjuroAdquirido(); });
+
+        // Detalle de objeto
+        detalleModalClose.addEventListener('click', () => { detalleModalOverlay.style.display = 'none'; objetoSeleccionado = null; });
+    
+        detalleCancelar.addEventListener('click', () => { detalleModalOverlay.style.display = 'none'; objetoSeleccionado = null; });
+        detalleModalOverlay.addEventListener('click', (e) => { if (e.target === detalleModalOverlay) { detalleModalOverlay.style.display = 'none'; objetoSeleccionado = null; } });
+        detalleGuardar.addEventListener('click', guardarDetalleObjeto);
+        detalleNombre.addEventListener('keypress', (e) => { if (e.key === 'Enter') guardarDetalleObjeto(); });
+        detalleImagenInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (ev) => { imagenTemporal = ev.target.result; detalleImagen.src = imagenTemporal; detalleImagen.style.display = 'block'; detalleImagenIcono.style.display = 'none'; detalleImagenDelete.style.display = 'inline-block'; };
+                reader.readAsDataURL(e.target.files[0]); detalleImagenInput.value = '';
+            }
+        });
+        detalleImagenDelete.addEventListener('click', () => { imagenTemporal = null; detalleImagen.src = ''; detalleImagen.style.display = 'none'; detalleImagenIcono.style.display = 'flex'; detalleImagenDelete.style.display = 'none'; });
+        detalleImagenPreview.addEventListener('dragover', (e) => { e.preventDefault(); detalleImagenPreview.style.background = '#e0e0e0'; });
+        detalleImagenPreview.addEventListener('dragleave', () => { detalleImagenPreview.style.background = '#f0f0f0'; });
+        detalleImagenPreview.addEventListener('drop', (e) => {
+            e.preventDefault(); detalleImagenPreview.style.background = '#f0f0f0';
+            const f = e.dataTransfer.files[0];
+            if (f && f.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (ev) => { imagenTemporal = ev.target.result; detalleImagen.src = imagenTemporal; detalleImagen.style.display = 'block'; detalleImagenIcono.style.display = 'none'; detalleImagenDelete.style.display = 'inline-block'; };
+                reader.readAsDataURL(f);
+            }
+        });
+
+                // Evento para mostrar/ocultar estadísticas de arma
+        detalleEsArma.addEventListener('change', function() {
+            if (this.checked) {
+                detalleStats.classList.add('visible');
+            } else {
+                detalleStats.classList.remove('visible');
+                detalleDano.value = '';
+                detalleTipoDano.value = '';
+                detallePropiedades.value = '';
+            }
+        });
+
+        // Botones Guardar/Descargar
+        document.getElementById('btnGuardarFicha').addEventListener('click', () => console.log('Guardar pendiente'));
+        // ================================================
+        // DETECTAR SI ES UN DISPOSITIVO MÓVIL/TABLET
+        // ================================================
+        function esDispositivoMovil() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        // ================================================
+        // FUNCIÓN DE RECORTE PARA HTML2CANVAS
+        // ================================================
+        function recortarFicha(c) {
+            const context = c.getContext('2d');
+            const imageData = context.getImageData(0, 0, c.width, c.height);
+            const data = imageData.data;
+            
+            let minX = c.width;
+            let minY = c.height;
+            let maxX = 0;
+            let maxY = 0;
+            
+            for (let y = 0; y < c.height; y++) {
+                for (let x = 0; x < c.width; x++) {
+                    const i = (y * c.width + x) * 4;
+                    if (data[i] > 240 && data[i+1] > 240 && data[i+2] > 240) {
+                        if (x < minX) minX = x;
+                        if (y < minY) minY = y;
+                        if (x > maxX) maxX = x;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            
+            const ancho = maxX - minX;
+            const alto = maxY - minY;
+            
+            const nuevoCanvas = document.createElement('canvas');
+            nuevoCanvas.width = ancho;
+            nuevoCanvas.height = alto;
+            const nuevoCtx = nuevoCanvas.getContext('2d');
+            nuevoCtx.drawImage(c, minX, minY, ancho, alto, 0, 0, ancho, alto);
+            
+            return nuevoCanvas;
+        }
+
+        // ================================================
+        // BOTÓN DESCARGAR FICHA (COMPATIBLE CON PC Y TABLET)
+        // ================================================
+        document.getElementById('btnDescargarFicha').addEventListener('click', async function() {
+            const btnEliminarImagen = document.getElementById('imagenDeleteBtn');
+            const btnDescargarContainer = document.querySelector('.btn-descargar-container');
+            const btnGuardarContainer = document.querySelector('.btn-guardar-container');
+            const btnVolverContainer = document.querySelector('.btn-volver-container');
+            const ed = btnEliminarImagen.style.display;
+            const dd = btnDescargarContainer.style.display;
+            const gd = btnGuardarContainer.style.display;
+            const vd = btnVolverContainer.style.display;
+            
+            btnEliminarImagen.style.display = 'none';
+            btnDescargarContainer.style.display = 'none';
+            btnGuardarContainer.style.display = 'none';
+            btnVolverContainer.style.display = 'none';
+            
+            // Detectar si es móvil/tablet
+            if (esDispositivoMovil()) {
+                // MÉTODO PARA MÓVIL/TABLET: html2canvas
+                const msgGenerando = document.createElement('div');
+                msgGenerando.innerHTML = '⏳ Generando PDF...';
+                msgGenerando.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:white;padding:15px 30px;border-radius:10px;z-index:999999;font-size:16px;';
+                document.body.appendChild(msgGenerando);
+                
+                try {
+                    // Cargar html2canvas dinámicamente si no está disponible
+                    if (typeof html2canvas === 'undefined') {
+                        await new Promise((resolve, reject) => {
+                            const script = document.createElement('script');
+                            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                            script.onload = resolve;
+                            script.onerror = reject;
+                            document.head.appendChild(script);
+                        });
+                    }
+                    
+                    const ficha = document.getElementById('fichaPersonaje');
+                    
+                    const canvas = await html2canvas(ficha, {
+                        scale: 2,
+                        backgroundColor: '#2c2c2c',
+                        allowTaint: true,
+                        useCORS: true,
+                        logging: false
+                    });
+                    
+                    const cropped = recortarFicha(canvas);
+                    
+                    const pdf = new jspdf.jsPDF({ 
+                        orientation: 'landscape', 
+                        unit: 'mm', 
+                        format: [297, (cropped.height / cropped.width) * 297] 
+                    });
+                    pdf.addImage(cropped.toDataURL('image/png'), 'PNG', 0, 0, 297, (cropped.height / cropped.width) * 297);
+                    pdf.save('ficha_personaje.pdf');
+                    
+                    msgGenerando.remove();
+                    
+                    btnEliminarImagen.style.display = ed;
+                    btnDescargarContainer.style.display = dd;
+                    btnGuardarContainer.style.display = gd;
+                    btnVolverContainer.style.display = vd;
+                    
+                    const msg = document.createElement('div');
+                    msg.innerHTML = '✓ PDF generado correctamente';
+                    msg.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#4caf50;color:white;padding:8px 16px;border-radius:8px;z-index:999999;font-size:12px;';
+                    document.body.appendChild(msg);
+                    setTimeout(() => msg.remove(), 3000);
+                    
+                } catch(e) {
+                    msgGenerando.remove();
+                    btnEliminarImagen.style.display = ed;
+                    btnDescargarContainer.style.display = dd;
+                    btnGuardarContainer.style.display = gd;
+                    btnVolverContainer.style.display = vd;
+                    alert('❌ Error al generar PDF: ' + e.message);
+                    console.error(e);
+                }
+            } else {
+                // MÉTODO PARA ORDENADOR: getDisplayMedia
+                try {
+                    const stream = await navigator.mediaDevices.getDisplayMedia({ preferCurrentTab: true, video: true });
+                    const video = document.createElement('video');
+                    video.srcObject = stream;
+                    await video.play();
+                    await new Promise(r => setTimeout(r, 200));
+                    
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    stream.getTracks().forEach(t => t.stop());
+                    
+                    const cropped = (c => {
+                        const ctx = c.getContext('2d');
+                        const img = ctx.getImageData(0, 0, c.width, c.height);
+                        const d = img.data;
+                        let minX = c.width, minY = c.height, maxX = 0, maxY = 0;
+                        for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+                            const i = (y * c.width + x) * 4;
+                            if (d[i] > 240 && d[i+1] > 240 && d[i+2] > 240) {
+                                if (x < minX) minX = x;
+                                if (y < minY) minY = y;
+                                if (x > maxX) maxX = x;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                        const nc = document.createElement('canvas');
+                        nc.width = maxX - minX;
+                        nc.height = maxY - minY;
+                        nc.getContext('2d').drawImage(c, minX, minY, nc.width, nc.height, 0, 0, nc.width, nc.height);
+                        return nc;
+                    })(canvas);
+                    
+                    const pdf = new jspdf.jsPDF({ 
+                        orientation: 'landscape', 
+                        unit: 'mm', 
+                        format: [297, (cropped.height / cropped.width) * 297] 
+                    });
+                    pdf.addImage(cropped.toDataURL('image/png'), 'PNG', 0, 0, 297, (cropped.height / cropped.width) * 297);
+                    pdf.save('ficha_personaje.pdf');
+                    
+                    btnEliminarImagen.style.display = ed;
+                    btnDescargarContainer.style.display = dd;
+                    btnGuardarContainer.style.display = gd;
+                    btnVolverContainer.style.display = vd;
+                    
+                    const msg = document.createElement('div');
+                    msg.innerHTML = '✓ PDF generado correctamente';
+                    msg.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#4caf50;color:white;padding:8px 16px;border-radius:8px;z-index:999999;font-size:12px;';
+                    document.body.appendChild(msg);
+                    setTimeout(() => msg.remove(), 3000);
+                    
+                } catch(e) {
+                    btnEliminarImagen.style.display = ed;
+                    btnDescargarContainer.style.display = dd;
+                    btnGuardarContainer.style.display = gd;
+                    btnVolverContainer.style.display = vd;
+                    
+                    if (!['NotAllowedError','AbortError'].includes(e.name)) {
+                        alert('Error: ' + e.message);
+                    }
+                }
+            }
+        });
+
+                // Botón VOLVER (pendiente de implementar)
+        document.getElementById('btnVolverFicha').addEventListener('click', () => {
+            console.log('Función VOLVER pendiente de implementar');
+            // Aquí irá la lógica para volver a la lista de personajes
+        });
+
+        // Inicializar
+        inicializarEquipoInicial();
+        actualizarFicha();
+        actualizarComidaUI();
+        nombrePersonaje.style.fontSize = '15px'; nombrePersonaje.style.color = '#C0C0C0';
+        nombreJugador.style.color = '#C0C0C0';
+        descripcionTexto.style.fontSize = '16px'; descripcionTexto.style.color = '#C0C0C0';
+    </script>
+</body>
+</html
